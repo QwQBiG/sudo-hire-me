@@ -457,6 +457,46 @@ a {
 .reading-links button:is(:hover, :focus-visible) svg {
   transform: translateY(2px);
 }
+.example-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 6px;
+  border: 1px solid #e5dbe9;
+  background: #f8f5fa;
+  border-radius: 14px;
+}
+.example-picker button {
+  min-height: 36px;
+  flex: 1 0 auto;
+  padding: 5px 11px;
+  border-radius: 9px;
+  background: transparent;
+  color: #675272;
+  font: 600 13px var(--mono);
+}
+.example-picker button:last-child {
+  font-family: inherit;
+  font-weight: 500;
+}
+.example-picker button:hover {
+  background: #efdfeb;
+  color: #87355c;
+}
+.example-picker button[aria-pressed='true'] {
+  background: #923760;
+  box-shadow: 0 2px 5px #73295623;
+  color: white;
+}
+.markdown h3 + .code-block {
+  animation: reveal-example 0.24s ease-out;
+}
+@keyframes reveal-example {
+  from {
+    opacity: 0.72;
+    transform: translateY(5px);
+  }
+}
 .markdown {
   font-size: 15px;
   line-height: 1.95;
@@ -561,18 +601,19 @@ a {
   align-items: center;
   padding: 7px 12px;
   background: #eeebf5;
-  font: 10px var(--mono);
-  color: #90789f;
+  font: 600 12px var(--mono);
+  color: #70517e;
 }
 .code-block figcaption > div {
   display: flex;
+  align-items: center;
   gap: 4px;
 }
 .code-block button {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   background: transparent;
   border-radius: 4px;
 }
@@ -585,11 +626,24 @@ a {
   margin: 0;
   padding: 20px;
   overflow-x: auto;
-  font: 12px/1.9 var(--mono);
+  scrollbar-color: #b39bc6 #f1eaf6;
+  scrollbar-width: thin;
+  font: 13px/1.8 var(--mono);
   color: #5d466f;
 }
 .code-block pre code {
+  font: inherit;
   white-space: pre;
+}
+.code-block pre::-webkit-scrollbar {
+  height: 8px;
+}
+.code-block pre::-webkit-scrollbar-thumb {
+  background: #b39bc6;
+  border-radius: 8px;
+}
+.code-block pre::-webkit-scrollbar-track {
+  background: #f1eaf6;
 }
 .code-block.wrapped pre code {
   white-space: pre-wrap;
@@ -888,7 +942,7 @@ footer {
   }
   .code-block pre {
     padding: 16px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .table-scroll th,
   .table-scroll td {

@@ -54,7 +54,38 @@ prerequisites: ["graph-bfs", "graph-dfs"]
 
 ## 多语言示例
 
-两段程序都按字母序准备初始零入度顶点，按邻接表给出的后继顺序处理；输入如上，预期输出 `A B C D E`。若检测到环则输出 `cycle`。
+七个程序均将 A 到 E 编号为 0 到 4，按字母序准备初始零入度顶点，再按邻接表顺序处理后继。预期输出 `A B C D E`。把最后一行邻接表从空表改成指向 B，即添加 `E→B`，输出就会变成 `cycle`。
+
+### C
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    const int graph[5][3] = {{2,-1}, {2,4,-1}, {3,-1}, {4,-1}, {-1}};
+    int degree[5] = {0}, queue[5], head = 0, tail = 0;
+    for (int u = 0; u < 5; ++u)
+        for (int i = 0; graph[u][i] != -1; ++i)
+            ++degree[graph[u][i]];
+    for (int v = 0; v < 5; ++v)
+        if (degree[v] == 0) queue[tail++] = v;
+    while (head < tail) {
+        int u = queue[head++];
+        for (int i = 0; graph[u][i] != -1; ++i) {
+            int v = graph[u][i];
+            if (--degree[v] == 0) queue[tail++] = v;
+        }
+    }
+    if (head < 5) puts("cycle");
+    else {
+        for (int i = 0; i < head; ++i) printf("%c ", "ABCDE"[queue[i]]);
+        putchar('\n');
+    }
+}
+```
+
+用 `-1` 标记每行末尾。数组队列从不回绕，已经出队的位置依旧按序存着任务编号，所以验证通过后可以直接打印。
+
 
 ### C++
 
@@ -105,6 +136,124 @@ while ready:
 print('cycle' if len(order) != len(graph) else ' '.join(chr(ord('A') + v) for v in order))
 ```
 
+### Rust
+
+```rust
+use std::collections::VecDeque;
+
+fn main() {
+    let graph: [&[usize]; 5] = [&[2], &[2, 4], &[3], &[4], &[]];
+    let mut degree = [0_usize; 5];
+    for neighbors in graph {
+        for &v in neighbors { degree[v] += 1; }
+    }
+    let mut ready: VecDeque<usize> = (0..5).filter(|&v| degree[v] == 0).collect();
+    let mut order = Vec::new();
+    while let Some(u) = ready.pop_front() {
+        order.push((b"ABCDE"[u] as char).to_string());
+        for &v in graph[u] {
+            degree[v] -= 1;
+            if degree[v] == 0 { ready.push_back(v); }
+        }
+    }
+    if order.len() < graph.len() { println!("cycle"); }
+    else { println!("{}", order.join(" ")); }
+}
+```
+
+### Zig
+
+```zig
+const std = @import("std");
+
+pub fn main() void {
+    const graph = [_][]const usize{ &.{2}, &.{ 2, 4 }, &.{3}, &.{4}, &.{} };
+    var degree = [_]usize{0} ** graph.len;
+    for (graph) |neighbors| {
+        for (neighbors) |v| degree[v] += 1;
+    }
+    var q: [graph.len]usize = undefined;
+    var head: usize = 0;
+    var tail: usize = 0;
+    for (degree, 0..) |d, v| {
+        if (d != 0) continue;
+        q[tail] = v;
+        tail += 1;
+    }
+    while (head < tail) : (head += 1) {
+        for (graph[q[head]]) |v| {
+            degree[v] -= 1;
+            if (degree[v] != 0) continue;
+            q[tail] = v;
+            tail += 1;
+        }
+    }
+    if (head < graph.len) {
+        std.debug.print("cycle\n", .{});
+        return;
+    }
+    for (q) |v| std.debug.print("{c} ", .{"ABCDE"[v]});
+    std.debug.print("\n", .{});
+}
+```
+
+只有全部任务都出队，`q` 的每一格才都写过。遇到环先返回，以免读取未初始化的槽位。输出写到标准错误流。
+
+### Java
+
+```java
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        int[][] graph = {{2}, {2, 4}, {3}, {4}, {}};
+        int[] degree = new int[graph.length];
+        for (int[] row : graph)
+            for (int v : row) degree[v]++;
+        Queue<Integer> ready = new ArrayDeque<>();
+        for (int v = 0; v < degree.length; v++)
+            if (degree[v] == 0) ready.add(v);
+        List<String> order = new ArrayList<>();
+        while (!ready.isEmpty()) {
+            int u = ready.remove();
+            order.add(String.valueOf("ABCDE".charAt(u)));
+            for (int v : graph[u]) {
+                if (--degree[v] == 0) ready.add(v);
+            }
+        }
+        System.out.println(order.size() == graph.length ? String.join(" ", order) : "cycle");
+    }
+}
+```
+
+`--degree[v]` 先减一再判断。若写成 `degree[v]-- == 0`，原本只差最后一个前驱的任务就会错过入队时机。
+
+### Kotlin
+
+```kotlin
+import java.util.ArrayDeque
+
+fun main() {
+    val graph = arrayOf(
+        intArrayOf(2), intArrayOf(2, 4), intArrayOf(3), intArrayOf(4), intArrayOf()
+    )
+    val degree = IntArray(graph.size)
+    for (row in graph) for (v in row) degree[v]++
+    val ready = ArrayDeque<Int>()
+    for (v in graph.indices) if (degree[v] == 0) ready.addLast(v)
+    val order = mutableListOf<Char>()
+    while (ready.isNotEmpty()) {
+        val u = ready.removeFirst()
+        order.add("ABCDE"[u])
+        for (v in graph[u]) {
+            degree[v]--
+            if (degree[v] == 0) ready.addLast(v)
+        }
+    }
+    println(if (order.size == graph.size) order.joinToString(" ") else "cycle")
+}
+```
+
 ## 错误反例与追问
 
 - **直接把任意一个顶点先排进去**：如果它有前驱，会违反边约束；必须从零入度顶点中选择。
@@ -125,6 +274,12 @@ print('cycle' if len(order) != len(graph) else ' '.join(chr(ord('A') + v) for v 
 ## 开放题
 
 给定一组任务和它们的先后依赖，怎样用拓扑排序安排执行顺序，又如何判断任务无法全部完成？
+
+## 面试追问
+
+**Kahn 算法结束时没输出的顶点一定都在环上吗？** 不一定。若依赖是 `A→B`、`B→A`、`B→C`，A 和 B 互相等待，C 也收不到 B 的完成信号。三个顶点都无法出队，但 C 没有出边，它并不在环上。
+
+**怎样判断一个有向无环图的拓扑序是否唯一？** 每次出队前看候选队列的长度。若有两个零入度点，它们都不再依赖剩余任务，先排哪一个都能合法地完成排序，于是至少有两种顺序。若每次只有一个可选点且全部处理完，顺序就唯一。
 
 ## 参考资料
 

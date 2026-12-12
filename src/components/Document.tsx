@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import {
   ArrowDown,
   ArrowLeft,
@@ -8,10 +9,39 @@ import {
   Download,
   RotateCcw,
 } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
+import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { CodeBlock } from './CodeBlock';
+import { exampleSection, readingBody } from '../domain/examples.mjs';
 import type { DocumentSummary, LessonProgress } from '../types';
+
+const preference = 'sudo-hire-me-docs:example-language';
+const ExampleControls = createContext<{ id?: string; buttons: ReactNode }>({ buttons: null });
+
+// A stable heading component keeps keyboard focus on the selected language across renders.
+const ReadingHeading: Components['h2'] = ({ node, ...props }) => {
+  const controls = useContext(ExampleControls);
+  const id = `section-${node?.position?.start.line}`;
+  return (
+    <>
+      <h2 tabIndex={-1} id={id} {...props} />
+      {id === controls.id && controls.buttons}
+    </>
+  );
+};
+
+const ReadingCode: Components['pre'] = ({ children, node }) => {
+  const code = node?.children[0];
+  const classes = code?.type === 'element' ? code.properties.className : undefined;
+  const language = Array.isArray(classes)
+    ? classes.find((name) => String(name).startsWith('language-'))
+    : undefined;
+  return (
+    <CodeBlock key={node?.position?.start.line} language={String(language ?? '').slice(9)}>
+      {children}
+    </CodeBlock>
+  );
+};
 
 export function Document({
   document,
@@ -29,6 +59,37 @@ export function Document({
   const [body, setBody] = useState('');
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [preferred, setPreferred] = useState(() => {
+    try {
+      return localStorage.getItem(preference) ?? 'C';
+    } catch {
+      return 'C';
+    }
+  });
+  const examples = exampleSection(document.headings);
+  const choices = examples ? [...examples.variants.map((v) => v.title), '全部'] : [];
+  const active = choices.includes(preferred) ? preferred : choices[0];
+  function selectLanguage(title: string) {
+    setPreferred(title);
+    try {
+      localStorage.setItem(preference, title);
+    } catch {
+      // Language selection is still available without persistent storage.
+    }
+  }
+  const buttons = examples && (
+    <div className="example-picker" role="group" aria-label="选择代码语言">
+      {choices.map((choice) => (
+        <button
+          key={choice}
+          aria-pressed={active === choice}
+          onClick={() => selectLanguage(choice)}
+        >
+          {choice === '全部' ? '全部展开' : choice}
+        </button>
+      ))}
+    </div>
+  );
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
@@ -59,10 +120,15 @@ export function Document({
   const shortcuts = [
     [sectionId('开放题'), '口述题'],
     [sectionId('面试回答'), '面试短答'],
+    [examples?.id, '代码示例'],
     [document.followUpId, '追问'],
     [sectionId('选择题'), '自测'],
   ].flatMap(([id, label]) => (id ? [{ id, label }] : []));
   function jumpTo(id: string) {
+    const selected = examples?.variants.find((entry) => entry.id === id);
+    if (selected && active !== '全部' && active !== selected.title) {
+      flushSync(() => selectLanguage(selected.title));
+    }
     const heading = window.document.getElementById(id);
     if (!heading) return;
     heading.focus({ preventScroll: true });
@@ -116,7 +182,7 @@ export function Document({
             </a>
           </div>
           {body && shortcuts.length > 0 && (
-            <nav className="reading-links" aria-label="快速定位问答">
+            <nav className="reading-links" aria-label="快速定位">
               {shortcuts.map(({ id, label }) => (
                 <button key={id} onClick={() => jumpTo(id)}>
                   {label}
@@ -140,31 +206,31 @@ export function Document({
           </p>
         ) : (
           <div className="markdown">
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
-              skipHtml
-              components={{
-                h1: ({ children, node }) =>
-                  document.articleTitle &&
-                  node?.position?.start.line === document.titleLine ? null : (
-                    <h2>{children}</h2>
+            <ExampleControls.Provider value={{ id: examples?.id, buttons }}>
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                skipHtml
+                components={{
+                  h1: ({ children, node }) =>
+                    document.articleTitle &&
+                    node?.position?.start.line === document.titleLine ? null : (
+                      <h2>{children}</h2>
+                    ),
+                  pre: ReadingCode,
+                  table: ({ node: _node, ...props }) => (
+                    <div className="table-scroll">
+                      <table {...props} />
+                    </div>
                   ),
-                pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
-                table: ({ node: _node, ...props }) => (
-                  <div className="table-scroll">
-                    <table {...props} />
-                  </div>
-                ),
-                h2: ({ node, ...props }) => (
-                  <h2 tabIndex={-1} id={`section-${node?.position?.start.line}`} {...props} />
-                ),
-                h3: ({ node, ...props }) => (
-                  <h3 tabIndex={-1} id={`section-${node?.position?.start.line}`} {...props} />
-                ),
-              }}
-            >
-              {body}
-            </ReactMarkdown>
+                  h2: ReadingHeading,
+                  h3: ({ node, ...props }) => (
+                    <h3 tabIndex={-1} id={`section-${node?.position?.start.line}`} {...props} />
+                  ),
+                }}
+              >
+                {readingBody(body, examples, active)}
+              </ReactMarkdown>
+            </ExampleControls.Provider>
           </div>
         )}
         <nav className="document-next" aria-label="相邻课程">

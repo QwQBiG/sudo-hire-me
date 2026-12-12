@@ -85,7 +85,43 @@ BFS 用队列按离起点的边数逐层探索，并在顶点第一次入队时�
 
 ## 多语言示例
 
-两段代码都使用上面的邻接顺序，分别输出从 A 到 F 的一条最短边数路径 `A B D F (3 edges)`，以及从 A 到 X 的 `unreachable`。它们完成可达部分的遍历后再判断目标，便于与实验的完整队列过程对照。
+七个程序都按上面的邻接顺序完成单源遍历，先输出 `A B D F (3 edges)`，再输出 `unreachable`。使用整数下标的版本把 `ABCDEFX` 依次编号为 0 到 6，约定所有顶点编号合法。可以让起点的前驱指向自己，这样用一个前驱表就能同时做访问标记和路径还原。
+
+### C
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    const int graph[7][4] = {
+        {1,2,-1}, {0,3,4,-1}, {0,4,-1}, {1,5,-1},
+        {1,2,5,-1}, {3,4,-1}, {-1}
+    };
+    int parent[7], queue[7] = {0}, head = 0, tail = 1;
+    for (int u = 0; u < 7; ++u) parent[u] = -1;
+    parent[0] = 0;
+    while (head < tail) {
+        int u = queue[head++];
+        for (int i = 0; graph[u][i] != -1; ++i) {
+            int v = graph[u][i];
+            if (parent[v] != -1) continue;
+            parent[v] = u;
+            queue[tail++] = v;
+        }
+    }
+    for (int t = 5; t <= 6; ++t) {
+        if (parent[t] == -1) { puts("unreachable"); continue; }
+        int path[7], n = 0;
+        for (int v = t; v != 0; v = parent[v]) path[n++] = v;
+        putchar('A');
+        for (int i = n - 1; i >= 0; --i) printf(" %c", "ABCDEFX"[path[i]]);
+        printf(" (%d edges)\n", n);
+    }
+}
+```
+
+邻接表每行用 `-1` 收尾。队列的有效部分是 `[head, tail)`。每个点至多入队一次，因此预留 7 格就够了。路径数组不存起点，保存的顶点数恰好等于边数。
+
 
 ### C++
 
@@ -195,11 +231,166 @@ for target in ("F", "X"):
 
 Python 的 `deque.popleft()` 是队首出队，`set` 用来在入队前去重。按哈希集合平均常数时间操作分析，这个版本完成单源遍历的期望时间为 `O(V+E)`。
 
+### Rust
+
+```rust
+use std::collections::VecDeque;
+
+fn main() {
+    let graph: [&[usize]; 7] = [
+        &[1, 2], &[0, 3, 4], &[0, 4], &[1, 5], &[1, 2, 5], &[3, 4], &[],
+    ];
+    let mut parent = [None; 7];
+    parent[0] = Some(0);
+    let mut q = VecDeque::from([0_usize]);
+    while let Some(u) = q.pop_front() {
+        for &v in graph[u] {
+            if parent[v].is_none() {
+                parent[v] = Some(u);
+                q.push_back(v);
+            }
+        }
+    }
+    for mut v in [5_usize, 6] {
+        if parent[v].is_none() { println!("unreachable"); continue; }
+        let mut path = vec![];
+        while v != 0 {
+            path.push(v);
+            v = parent[v].unwrap();
+        }
+        print!("A");
+        for &u in path.iter().rev() { print!(" {}", b"ABCDEFX"[u] as char); }
+        println!(" ({} edges)", path.len());
+    }
+}
+```
+
+`None` 代表未发现。先排除不可达的目标，再沿已记录的前驱走，循环中才能确信 `unwrap()` 取得一个编号。
+
+### Zig
+
+```zig
+const std = @import("std");
+
+pub fn main() void {
+    const graph = [_][]const usize{
+        &.{ 1, 2 }, &.{ 0, 3, 4 }, &.{ 0, 4 }, &.{ 1, 5 },
+        &.{ 1, 2, 5 }, &.{ 3, 4 }, &.{},
+    };
+    var parent = [_]?usize{null} ** graph.len;
+    var queue: [graph.len]usize = undefined;
+    var head: usize = 0;
+    var tail: usize = 1;
+    queue[0] = 0;
+    parent[0] = 0;
+    while (head < tail) : (head += 1) {
+        const u = queue[head];
+        for (graph[u]) |v| {
+            if (parent[v] != null) continue;
+            parent[v] = u;
+            queue[tail] = v;
+            tail += 1;
+        }
+    }
+    for ([_]usize{ 5, 6 }) |target| {
+        if (parent[target] == null) {
+            std.debug.print("unreachable\n", .{});
+            continue;
+        }
+        var path: [graph.len]usize = undefined;
+        var n: usize = 0;
+        var v = target;
+        while (v != 0) : (v = parent[v].?) {
+            path[n] = v;
+            n += 1;
+        }
+        std.debug.print("A", .{});
+        for (0..n) |i| std.debug.print(" {c}", .{"ABCDEFX"[path[n - 1 - i]]});
+        std.debug.print(" ({d} edges)\n", .{n});
+    }
+}
+```
+
+`?usize` 可以用 `null` 表示还没有前驱，不需要让无符号下标保存负数。`std.debug.print` 写到标准错误流。
+
+### Java
+
+```java
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        int[][] graph = {{1,2}, {0,3,4}, {0,4}, {1,5}, {1,2,5}, {3,4}, {}};
+        int[] parent = new int[graph.length];
+        Arrays.fill(parent, -1);
+        parent[0] = 0;
+        Deque<Integer> q = new ArrayDeque<>();
+        q.addLast(0);
+        while (!q.isEmpty()) {
+            int u = q.removeFirst();
+            for (int v : graph[u]) {
+                if (parent[v] != -1) continue;
+                parent[v] = u;
+                q.addLast(v);
+            }
+        }
+        for (int t : new int[]{5, 6}) {
+            if (parent[t] == -1) { System.out.println("unreachable"); continue; }
+            Deque<Character> path = new ArrayDeque<>();
+            for (int v = t; v != 0; v = parent[v])
+                path.addFirst("ABCDEFX".charAt(v));
+            System.out.print("A");
+            for (char ch : path) System.out.print(" " + ch);
+            System.out.println(" (" + path.size() + " edges)");
+        }
+    }
+}
+```
+
+遍历时从队尾加入邻点。还原时从终点往回走，改用 `addFirst` 把刚找到的前驱放到路径开头。
+
+### Kotlin
+
+```kotlin
+import java.util.ArrayDeque
+
+fun main() {
+    val graph = arrayOf(
+        intArrayOf(1, 2), intArrayOf(0, 3, 4), intArrayOf(0, 4),
+        intArrayOf(1, 5), intArrayOf(1, 2, 5), intArrayOf(3, 4), intArrayOf()
+    )
+    val parent = IntArray(graph.size) { -1 }
+    parent[0] = 0
+    val q = ArrayDeque<Int>()
+    q.addLast(0)
+    while (q.isNotEmpty()) {
+        val u = q.removeFirst()
+        for (v in graph[u]) {
+            if (parent[v] != -1) continue
+            parent[v] = u
+            q.addLast(v)
+        }
+    }
+    for (t in intArrayOf(5, 6)) {
+        if (parent[t] == -1) { println("unreachable"); continue }
+        val path = ArrayDeque<Char>()
+        var v = t
+        while (v != 0) {
+            path.addFirst("ABCDEFX"[v])
+            v = parent[v]
+        }
+        print("A")
+        for (ch in path) print(" $ch")
+        println(" (${path.size} edges)")
+    }
+}
+```
+
 ## 复杂度从哪里来
 
 设 `V` 为顶点数、`E` 为边数，使用邻接表和平均常数时间的集合查找。每个可达顶点至多入队、出队一次，每条无向边最多从两个端点各检查一次，因此完整单源遍历的时间上界为 `O(V + E)`，存放队列、集合、距离和前驱的额外空间为 `O(V)`。对不连通图，从某一起点实际只扫描可达部分，但通常仍用整个图的 `V`、`E` 表达上界。
 
-如果改用邻接矩阵并逐行寻找邻点，扫描成本会不同。若用普通连续数组反复删除首项，后续元素搬移也可能让实际成本高于抽象队列模型；上面代码分别采用队列和双端队列。网站演示为了保存每一步画面会复制少量状态，不能把演示器的开销当作通用 BFS 的复杂度。
+如果改用邻接矩阵并逐行寻找邻点，扫描成本会不同。若用普通连续数组反复删除首项，后续元素搬移也可能让实际成本高于抽象队列模型。上面的数组队列只移动队首下标，不需要搬移后面的元素。网站演示为了保存每一步画面会复制少量状态，不能把演示器的开销当作通用 BFS 的复杂度。
 
 ## 常见误区
 

@@ -83,9 +83,241 @@ B 的左子树先输出 D，右子树再输出 E，然后才输出 B，得到 `D
 
 当父节点的结果依赖子节点的结果时，这种顺序很自然。例如表达式树中的运算符需要先拿到左右操作数，再计算自己的值。
 
-## 一个函数里的三个访问位置
+## 多语言示例
 
-下面代码只改变输出语句相对于递归调用的位置。输入须是有限且无环的二叉树；缺失孩子用 `null` 或 `undefined` 表示。
+把访问当前节点的动作放在两个递归调用之前、之间或之后，就得到三种次序。七个程序都从 A 出发，在遇到空孩子时直接返回。预期输出依次为前序 `A B D E C F`、中序 `D B E A C F`、后序 `D E B F C A`。
+
+先盯住 C 和 F。C 的左孩子为空，所以前序和中序都会先输出 C 再输出 F。后序必须等到 F 返回，才能输出 C。试着把 F 移到左边，三行里只有中序会改变。
+
+### C
+
+```c
+#include <stdio.h>
+
+typedef struct Node {
+    char value;
+    const struct Node *left, *right;
+} Node;
+typedef enum { PRE, IN, POST } Order;
+
+void visit(const Node *node, Order order) {
+    if (!node) return;
+    if (order == PRE) printf("%c ", node->value);
+    visit(node->left, order);
+    if (order == IN) printf("%c ", node->value);
+    visit(node->right, order);
+    if (order == POST) printf("%c ", node->value);
+}
+
+int main(void) {
+    Node d = {'D', NULL, NULL}, e = {'E', NULL, NULL}, f = {'F', NULL, NULL};
+    Node b = {'B', &d, &e}, c = {'C', NULL, &f};
+    Node a = {'A', &b, &c};
+    Order orders[] = {PRE, IN, POST};
+    for (int i = 0; i < 3; ++i) {
+        visit(&a, orders[i]);
+        putchar('\n');
+    }
+    return 0;
+}
+```
+
+孩子字段保存地址。`&f` 指向 F，`NULL` 表示没有孩子。所有节点都定义在 `main` 中，在三次遍历结束前一直有效。
+
+### C++
+
+```cpp
+#include <iostream>
+
+struct Node {
+    char value;
+    const Node* left = nullptr;
+    const Node* right = nullptr;
+};
+enum class Order { Pre, In, Post };
+
+void visit(const Node* node, Order order) {
+    if (!node) return;
+    if (order == Order::Pre) std::cout << node->value << ' ';
+    visit(node->left, order);
+    if (order == Order::In) std::cout << node->value << ' ';
+    visit(node->right, order);
+    if (order == Order::Post) std::cout << node->value << ' ';
+}
+
+int main() {
+    Node d{'D'}, e{'E'}, f{'F'};
+    Node b{'B', &d, &e}, c{'C', nullptr, &f};
+    Node a{'A', &b, &c};
+    for (auto order : {Order::Pre, Order::In, Order::Post}) {
+        visit(&a, order);
+        std::cout << '\n';
+    }
+}
+```
+
+### Python 3
+
+```python
+class Node:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+
+def visit(node, order):
+    if node is None:
+        return
+    if order == "pre":
+        print(node.value, end=" ")
+    visit(node.left, order)
+    if order == "in":
+        print(node.value, end=" ")
+    visit(node.right, order)
+    if order == "post":
+        print(node.value, end=" ")
+
+
+root = Node("A", Node("B", Node("D"), Node("E")), Node("C", right=Node("F")))
+for order in ("pre", "in", "post"):
+    visit(root, order)
+    print()
+```
+
+`right=Node("F")` 明确把 F 放在右边。如果只写 `Node("C", Node("F"))`，第二个参数对应 `left`，中序末尾会变成 `F C`。
+
+### Rust
+
+```rust
+struct Node<'a> {
+    value: char,
+    left: Option<&'a Node<'a>>,
+    right: Option<&'a Node<'a>>,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Order { Pre, In, Post }
+
+fn visit(node: Option<&Node>, order: Order) {
+    let Some(n) = node else { return };
+    if order == Order::Pre { print!("{} ", n.value); }
+    visit(n.left, order);
+    if order == Order::In { print!("{} ", n.value); }
+    visit(n.right, order);
+    if order == Order::Post { print!("{} ", n.value); }
+}
+
+fn main() {
+    let leaf = |value| Node { value, left: None, right: None };
+    let (d, e, f) = (leaf('D'), leaf('E'), leaf('F'));
+    let b = Node { value: 'B', left: Some(&d), right: Some(&e) };
+    let c = Node { value: 'C', left: None, right: Some(&f) };
+    let a = Node { value: 'A', left: Some(&b), right: Some(&c) };
+    for order in [Order::Pre, Order::In, Order::Post] {
+        visit(Some(&a), order);
+        println!();
+    }
+}
+```
+
+`Some(&f)` 借用一个实际节点，`None` 表示空孩子。这里只读取节点，所以三次遍历可以共享同一棵树。
+
+### Zig
+
+```zig
+const std = @import("std");
+const Node = struct {
+    value: u8,
+    left: ?*const Node = null,
+    right: ?*const Node = null,
+};
+const Order = enum { pre, in_order, post };
+
+fn visit(node: ?*const Node, order: Order) void {
+    const n = node orelse return;
+    if (order == .pre) std.debug.print("{c} ", .{n.value});
+    visit(n.left, order);
+    if (order == .in_order) std.debug.print("{c} ", .{n.value});
+    visit(n.right, order);
+    if (order == .post) std.debug.print("{c} ", .{n.value});
+}
+
+pub fn main() void {
+    const d = Node{ .value = 'D' };
+    const e = Node{ .value = 'E' };
+    const f = Node{ .value = 'F' };
+    const b = Node{ .value = 'B', .left = &d, .right = &e };
+    const c = Node{ .value = 'C', .right = &f };
+    const a = Node{ .value = 'A', .left = &b, .right = &c };
+    for ([_]Order{ .pre, .in_order, .post }) |order| {
+        visit(&a, order);
+        std.debug.print("\n", .{});
+    }
+}
+```
+
+### Java
+
+```java
+public class Main {
+    record Node(char value, Node left, Node right) {
+        Node(char value) { this(value, null, null); }
+    }
+    enum Order { PRE, IN, POST }
+
+    static void visit(Node node, Order order) {
+        if (node == null) return;
+        if (order == Order.PRE) System.out.print(node.value() + " ");
+        visit(node.left(), order);
+        if (order == Order.IN) System.out.print(node.value() + " ");
+        visit(node.right(), order);
+        if (order == Order.POST) System.out.print(node.value() + " ");
+    }
+
+    public static void main(String[] args) {
+        Node b = new Node('B', new Node('D'), new Node('E'));
+        Node c = new Node('C', null, new Node('F'));
+        Node a = new Node('A', b, c);
+        for (Order order : Order.values()) {
+            visit(a, order);
+            System.out.println();
+        }
+    }
+}
+```
+
+这里使用 Java 17 的 `record` 保存节点。单参数构造器把两个孩子都设为 `null`，可以直接用来创建叶节点。
+
+### Kotlin
+
+```kotlin
+class Node(val value: Char, val left: Node? = null, val right: Node? = null)
+enum class Order { PRE, IN, POST }
+
+fun visit(node: Node?, order: Order) {
+    if (node == null) return
+    if (order == Order.PRE) print(node.value.toString() + " ")
+    visit(node.left, order)
+    if (order == Order.IN) print(node.value.toString() + " ")
+    visit(node.right, order)
+    if (order == Order.POST) print(node.value.toString() + " ")
+}
+
+fun main() {
+    val b = Node('B', Node('D'), Node('E'))
+    val c = Node('C', right = Node('F'))
+    val a = Node('A', b, c)
+    for (order in Order.values()) {
+        visit(a, order)
+        println()
+    }
+}
+```
+
+## 把访问结果保存到数组
+
+如果面试官要求返回数组，可以把打印改成向同一个数组追加标签。下面用浏览器里的 JavaScript 演示。输入须是有限且无环的二叉树，缺失孩子用 `null` 或 `undefined` 表示。
 
 ```javascript
 function traverse(node, order, output = []) {
@@ -119,7 +351,7 @@ console.log(traverse(root, "post").join(" "));
 
 同时活跃的递归调用沿一条从根到当前节点的路径展开，额外调用栈为 O(h)。平衡形态时 h 为 Θ(log n)，如果每个节点只有一个孩子，h 可达到 n。因此不能无条件回答“遍历空间 O(log n)”。[Open Data Structures：递归深度与树高](https://opendatastructures.org/newhtml/ods/latex/binarytrees.html)
 
-本例代码额外把所有标签保存到 output 数组，输出存储为 Θ(n)。说 O(h) 时仅指调用栈；如果把输出也计入总辅助空间，必须把它另外计入。
+直接打印时，只需要考虑遍历本身的 O(h) 调用栈。若像上面的 JavaScript 函数那样把所有标签保存到 `output` 数组，还要另外计算 Θ(n) 的结果存储空间。
 
 ## 中序为什么不一定有序
 

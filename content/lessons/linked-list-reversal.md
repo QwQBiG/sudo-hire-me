@@ -41,7 +41,38 @@ prerequisites: ["array-linked-list", "pointer-reference-basics"]
 
 ## 多语言示例
 
-两段程序都创建四个独立节点 A、B、C、D，反转后预期输出 `D C B A`。它们修改原节点的 `next`，不把节点值复制到另一组节点。
+用四个独立节点组成 `A → B → C → D`，反转后预期输出 `D C B A`。观察每种语言如何先拿到旧后继，再把当前节点接到反转后的链头。建链需要 4 个节点，反转过程中没有新建节点。
+
+### C
+
+```c
+#include <stdio.h>
+
+typedef struct Node {
+    char value;
+    struct Node *next;
+} Node;
+
+Node *reverse(Node *curr) {
+    Node *prev = NULL;
+    while (curr) {
+        Node *saved = curr->next;
+        curr->next = prev;
+        prev = curr;
+        curr = saved;
+    }
+    return prev;
+}
+
+int main(void) {
+    Node d = {'D', NULL}, c = {'C', &d}, b = {'B', &c}, a = {'A', &b};
+    for (Node *p = reverse(&a); p; p = p->next)
+        printf("%c%c", p->value, p->next ? ' ' : '\n');
+    return 0;
+}
+```
+
+四个节点都属于 `main`，调用 `reverse` 返回时它们仍然存活。若在函数内部创建普通局部节点再返回其地址，就没有这一保证。
 
 ### C++
 
@@ -66,8 +97,7 @@ int main() {
     Node a{'A'}, b{'B'}, c{'C'}, d{'D'};
     a.next = &b; b.next = &c; c.next = &d;
     for (Node* p = reverse(&a); p != nullptr; p = p->next)
-        std::cout << p->value << ' ';
-    std::cout << '\n';
+        std::cout << p->value << (p->next ? ' ' : '\n');
 }
 ```
 
@@ -90,12 +120,134 @@ def reverse(head):
 head = Node('A', Node('B', Node('C', Node('D'))))
 head = reverse(head)
 while head is not None:
-    print(head.value, end=' ')
+    print(head.value, end=' ' if head.next else '\n')
     head = head.next
-print()
 ```
 
-Python 的 `prev, curr = curr, saved` 是一次并行赋值；必须先把原后继放进 `saved`。C++ 版用栈上节点只是简短示例，函数本身同样适用于生命周期有效的动态分配节点。
+Python 的 `prev, curr = curr, saved` 先取得右侧的两个值，再给左侧名字赋值。原后继已放进 `saved`，改写 `curr.next` 不会丢掉它。
+
+### Rust
+
+```rust
+type Link = Option<Box<Node>>;
+struct Node { value: char, next: Link }
+
+fn reverse(mut curr: Link) -> Link {
+    let mut prev = None;
+    while let Some(mut node) = curr {
+        curr = node.next.take();
+        node.next = prev;
+        prev = Some(node);
+    }
+    prev
+}
+
+fn main() {
+    let mut head = None;
+    for value in ['D', 'C', 'B', 'A'] {
+        head = Some(Box::new(Node { value, next: head }));
+    }
+    let mut p = reverse(head);
+    while let Some(node) = p {
+        print!("{}{}", node.value, if node.next.is_some() { " " } else { "\n" });
+        p = node.next;
+    }
+}
+```
+
+`node.next.take()` 把后继的所有权移给 `curr`，并把原来的位置留下为 `None`。下一行把 `prev` 接到这个位置。这段代码只移动拥有节点的 `Box`，没有克隆整条链。
+
+### Zig
+
+```zig
+const std = @import("std");
+const Node = struct { value: u8, next: ?*Node = null };
+
+fn reverse(head: ?*Node) ?*Node {
+    var prev: ?*Node = null;
+    var curr = head;
+    while (curr) |node| {
+        const saved = node.next;
+        node.next = prev;
+        prev = node;
+        curr = saved;
+    }
+    return prev;
+}
+
+pub fn main() void {
+    var d = Node{ .value = 'D' };
+    var c = Node{ .value = 'C', .next = &d };
+    var b = Node{ .value = 'B', .next = &c };
+    var a = Node{ .value = 'A', .next = &b };
+    var p = reverse(&a);
+    while (p) |node| {
+        std.debug.print("{c}{c}", .{ node.value, @as(u8, if (node.next == null) '\n' else ' ') });
+        p = node.next;
+    }
+}
+```
+
+### Java
+
+```java
+public class Main {
+    static class Node {
+        char value;
+        Node next;
+        Node(char value, Node next) { this.value = value; this.next = next; }
+    }
+
+    static Node reverse(Node curr) {
+        Node prev = null;
+        while (curr != null) {
+            Node saved = curr.next;
+            curr.next = prev;
+            prev = curr;
+            curr = saved;
+        }
+        return prev;
+    }
+
+    public static void main(String[] args) {
+        Node head = null;
+        for (char c : "DCBA".toCharArray()) head = new Node(c, head);
+        for (Node p = reverse(head); p != null; p = p.next)
+            System.out.print(p.value + (p.next == null ? "\n" : " "));
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+class Node(val value: Char, var next: Node? = null)
+
+fun reverse(head: Node?): Node? {
+    var curr = head
+    var prev: Node? = null
+    while (curr != null) {
+        val saved = curr.next
+        curr.next = prev
+        prev = curr
+        curr = saved
+    }
+    return prev
+}
+
+fun main() {
+    var head: Node? = null
+    for (c in "DCBA") head = Node(c, head)
+    var p = reverse(head)
+    while (p != null) {
+        print(p.value)
+        p = p.next
+        if (p == null) println() else print(" ")
+    }
+}
+```
+
+Java 和 Kotlin 的建链循环每次把新节点放在最前面，所以要先处理 D，最后处理 A。反转后，调用方需要把返回值当作新头。
 
 ## 边界与错误反例
 
@@ -120,6 +272,8 @@ Python 的 `prev, curr = curr, saved` 是一次并行赋值；必须先把原后
 怎样原地反转一条无环单链表，如何保证改动指针时不会丢失后面的节点？
 
 ## 面试追问
+
+**把无环链表 A → B → C 原地反转后，原来保存的 B 引用还能用吗？** 在节点仍然存活、允许保留别名的实现里，引用仍然指向原节点 B。它的值没变，但 `B.next` 从 C 改成了 A，沿该引用遍历会看到 `B → A`。这也是原地改链接与只交换节点值的差别。
 
 **如果输入有环，反转循环一定停不下来吗？** 不一定。以 `A → B → A` 为例，第一次访问 A 就把 `A.next` 改成了 `null`。经过 B 再次回到 A 时，保存的后继是 `null`，但这轮又把 `A.next` 指向了 B。于是循环在三轮后退出，返回的 A 仍在环中。能退出和结果正确是两件事。
 

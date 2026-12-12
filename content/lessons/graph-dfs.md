@@ -66,7 +66,37 @@ DFS 用递归或显式栈沿未访问邻点深入，在进入顶点时标记已�
 
 ## 多语言示例
 
-两段独立程序都按邻点表顺序遍历**整张无向图**，预期输出 `A B D F E C X`。`seen` 在递归进入时设置，而不是返回时设置。
+七个程序都按邻接表顺序遍历**整张无向图**，预期输出 `A B D F E C X`。下标 0 到 6 对应 `ABCDEFX`。进入顶点时立刻标记，递归返回后保留标记。Zig 示例用 `std.debug.print` 写到标准错误流。
+
+### C
+
+```c
+#include <stdio.h>
+
+static const int graph[7][4] = {
+    {1,2,-1}, {0,3,4,-1}, {0,4,-1}, {1,5,-1},
+    {1,2,5,-1}, {3,4,-1}, {-1}
+};
+static int seen[7];
+
+static void dfs(int u) {
+    seen[u] = 1;
+    printf("%c ", "ABCDEFX"[u]);
+    for (int i = 0; graph[u][i] != -1; ++i) {
+        int v = graph[u][i];
+        if (!seen[v]) dfs(v);
+    }
+}
+
+int main(void) {
+    for (int u = 0; u < 7; ++u)
+        if (!seen[u]) dfs(u);
+    putchar('\n');
+}
+```
+
+每行以 `-1` 结束，最多存 3 个邻点。X 这一行只有结束标记，外层循环仍会访问它。
+
 
 ### C++
 
@@ -115,6 +145,99 @@ print(' '.join(order))  # A B D F E C X
 ```
 
 递归实现最坏可能深入 `V` 层；在 Python 等有递归深度限制的运行环境，大图宜改成显式栈。改写时需注意“压栈顺序”可能让访问次序与递归版相反。
+
+### Rust
+
+```rust
+fn dfs(u: usize, graph: &[&[usize]], seen: &mut [bool]) {
+    seen[u] = true;
+    print!("{} ", b"ABCDEFX"[u] as char);
+    for &v in graph[u] {
+        if !seen[v] { dfs(v, graph, seen); }
+    }
+}
+
+fn main() {
+    let graph: [&[usize]; 7] = [
+        &[1, 2], &[0, 3, 4], &[0, 4], &[1, 5], &[1, 2, 5], &[3, 4], &[],
+    ];
+    let mut seen = [false; 7];
+    for u in 0..graph.len() {
+        if !seen[u] { dfs(u, &graph, &mut seen); }
+    }
+    println!();
+}
+```
+
+图只需共享借用。每次递归把同一块 `seen` 可变借给下一层，返回后已访问的标记仍然有效。
+
+### Zig
+
+```zig
+const std = @import("std");
+const graph = [_][]const usize{
+    &.{ 1, 2 }, &.{ 0, 3, 4 }, &.{ 0, 4 }, &.{ 1, 5 },
+    &.{ 1, 2, 5 }, &.{ 3, 4 }, &.{},
+};
+
+fn dfs(u: usize, seen: *[graph.len]bool) void {
+    seen[u] = true;
+    std.debug.print("{c} ", .{"ABCDEFX"[u]});
+    for (graph[u]) |v| {
+        if (!seen[v]) dfs(v, seen);
+    }
+}
+
+pub fn main() void {
+    var seen = [_]bool{false} ** graph.len;
+    for (0..graph.len) |u| {
+        if (!seen[u]) dfs(u, &seen);
+    }
+    std.debug.print("\n", .{});
+}
+```
+
+### Java
+
+```java
+public class Main {
+    static final int[][] graph = {
+        {1, 2}, {0, 3, 4}, {0, 4}, {1, 5}, {1, 2, 5}, {3, 4}, {}
+    };
+    static void dfs(int u, boolean[] seen) {
+        seen[u] = true;
+        System.out.print("ABCDEFX".charAt(u) + " ");
+        for (int v : graph[u]) if (!seen[v]) dfs(v, seen);
+    }
+    public static void main(String[] args) {
+        boolean[] seen = new boolean[graph.length];
+        for (int u = 0; u < graph.length; u++)
+            if (!seen[u]) dfs(u, seen);
+        System.out.println();
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+fun main() {
+    val graph = arrayOf(
+        intArrayOf(1, 2), intArrayOf(0, 3, 4), intArrayOf(0, 4),
+        intArrayOf(1, 5), intArrayOf(1, 2, 5), intArrayOf(3, 4), intArrayOf()
+    )
+    val seen = BooleanArray(graph.size)
+    fun dfs(u: Int) {
+        seen[u] = true
+        print("ABCDEFX"[u] + " ")
+        for (v in graph[u]) if (!seen[v]) dfs(v)
+    }
+    for (u in graph.indices) if (!seen[u]) dfs(u)
+    println()
+}
+```
+
+局部函数 `dfs` 可以访问外层的 `seen`。若在 `dfs` 内每次都新建这个数组，沿 A→B→A 就会递归回起点。
 
 ## 常见误区
 

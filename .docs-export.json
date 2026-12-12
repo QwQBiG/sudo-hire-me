@@ -4,7 +4,7 @@
   "files": [
     {
       "path": "content/lessons/amortized-dynamic-array.md",
-      "sha256": "19306e331efd89e993ba04b2cd8d4f87cd44667fb76101c6672fd3b2e28322a8"
+      "sha256": "8129fcb18aef6ac0e059094917e76d2ce0b024c1c1f47eb29f1dceac7d95d33e"
     },
     {
       "path": "content/lessons/api-contract-invariants.md",
@@ -20,7 +20,7 @@
     },
     {
       "path": "content/lessons/array-linked-list.md",
-      "sha256": "c63e044611b24c7c3831b5f76f17ea3dde714fa36c142a1e4e5aa363f358dfb2"
+      "sha256": "9b3993b599c7628c9cae9e880249e0eb05e815219cbc210e54adeb2e05b7d583"
     },
     {
       "path": "content/lessons/atomic-cas-basics.md",
@@ -28,7 +28,7 @@
     },
     {
       "path": "content/lessons/authentication-authorization.md",
-      "sha256": "c7a69976c44190aab2356b26529e42625a571fecd9e75497a2df1b9636855f47"
+      "sha256": "fd9f1eead5c68feac56daf01129781b802bf6a6f982207874e9be2927cfafb5b"
     },
     {
       "path": "content/lessons/backpressure-basics.md",
@@ -36,7 +36,7 @@
     },
     {
       "path": "content/lessons/backtracking-basics.md",
-      "sha256": "2e5ad5692265d31bb92614f6a5c67fc9a53b62fbdcbbf4100d3983bfd47a2d5b"
+      "sha256": "a58e0cfe416a4a4da7ecd1cee2f10f68547cf5814662b815e13035f89e971364"
     },
     {
       "path": "content/lessons/binary-representation.md",
@@ -48,15 +48,15 @@
     },
     {
       "path": "content/lessons/binary-search-tree-operations.md",
-      "sha256": "33ba0409aae9657b4804b806c88206f44710c3519a5cffc0bb0d3208b3f955ef"
+      "sha256": "6c0d24f4b0570f3c85754fc2fea6182a3d4e445584cde378162cc08327b694b7"
     },
     {
       "path": "content/lessons/binary-search.md",
-      "sha256": "6342b1901926d0b67d695a7b2a9b5e894d683a9d21c1365395d934033dfe702c"
+      "sha256": "6cd9e7f60822ccbfa9e5b792c18632178ab0cefc2193ca77590a3c02d94c452c"
     },
     {
       "path": "content/lessons/binary-tree-level-order.md",
-      "sha256": "3a9f766561cc32559c84b067bacef7bb83789d2b8c7dd478a305737ff8dffd05"
+      "sha256": "2a8f4341d4e7c615ea2ef341fa6eb49bc646f60646f54cbf0278c6dcb1b2b615"
     },
     {
       "path": "content/lessons/bitwise-operations.md",
@@ -132,7 +132,7 @@
     },
     {
       "path": "content/lessons/callbacks-function-pointers.md",
-      "sha256": "9373489e7243cf7972d87f5e142a7a7648aa63bc4de90f3f291ffead0ea8637b"
+      "sha256": "4fa8c925503b0bd65a83af030021595cd05ad68e90a6a1f8a8d907937253dd5f"
     },
     {
       "path": "content/lessons/ci-pipeline-basic.md",
@@ -144,7 +144,7 @@
     },
     {
       "path": "content/lessons/complexity.md",
-      "sha256": "ae98ba69cc0873690e4cbb79e5349cfe1c770fafa6c51e71d986d513f0246e57"
+      "sha256": "62bd814c04a894379d8107f06f050f81944e46f916c12476f1530c3001d8bb65"
     },
     {
       "path": "content/lessons/composite-index-order.md",
@@ -288,15 +288,15 @@
     },
     {
       "path": "content/lessons/dynamic-programming-intro.md",
-      "sha256": "6649c42f14ec000a3ddd6ee3b969a7e51cede7574e72af1b2b5489e0d252a909"
+      "sha256": "e132b2e5f8d58c6f9a9810708b9e36ba457e64d9e0417b35a0106f63dee35939"
     },
     {
       "path": "content/lessons/dynamic-programming-knapsack.md",
-      "sha256": "e1a56804150c92b46518742197a0006d9a68d20a0463157c02e5c939b8bfa70c"
+      "sha256": "af73b55a20208c64b87f72ec1e9f3b02eb4a8169362cd50afb07bd4af29a2368"
     },
     {
       "path": "content/lessons/dynamic-programming-lcs.md",
-      "sha256": "b906d4bd9b431c2545af22bc6b582b8b9fc98705ad984c45ca4c203e460d1ef3"
+      "sha256": "3c2d12d8b60b7db941f1d59be917989ba2140a81b93543dafe4240add649bb19"
     },
     {
       "path": "content/lessons/encoding-encryption-hashing.md",
@@ -348,35 +348,35 @@
     },
     {
       "path": "content/lessons/graph-bfs.md",
-      "sha256": "0f0577d71b1d205237dd0b5f2bf9e1add1a9dfb3fbc092be8c991884846b2df4"
+      "sha256": "771107da4223de692579c9ea9d63137f7daea1a2c69042acdb4cc34a9f6e4986"
     },
     {
       "path": "content/lessons/graph-dfs.md",
-      "sha256": "01407211385200f901852bf636e7541215cec523c45ef6fb5270349d14dfd417"
+      "sha256": "13986c940a673340489506bfbefe29e6a6797bc12eb3ed6b77cd91eb77030d12"
     },
     {
       "path": "content/lessons/graph-shortest-path-dijkstra.md",
-      "sha256": "bcfc18f0d9b38687bb360054b5146787f75e5200a579402f88ed6590a452948d"
+      "sha256": "4c49202e6dc7ef27a8b15ea12636a4559bf7a8c2ee2bf50f9efea7d8374aa394"
     },
     {
       "path": "content/lessons/greedy-basics.md",
-      "sha256": "93a351a4dffa6132ef73cad309e0835e9a5c2757ef58bd45063971ba6c38ea68"
+      "sha256": "daeccaa0d2b2cf893463788ad273970efdd2ea0ea4219fa50d822ac5f842862e"
     },
     {
       "path": "content/lessons/hash-collisions-resizing.md",
-      "sha256": "8ceb68755aab5bf8eab61b9199f36f60db0a045654c3e01eaa26476fd0f2195d"
+      "sha256": "0947e51c0c18aeb3cf2eda4bab18786f68d33cfe5c4a41aee31cff9ec6b6a245"
     },
     {
       "path": "content/lessons/hash-table.md",
-      "sha256": "77a4e227f8d239f9db94611aefe092d52545368d2a99fb92762dff8cd77f2edc"
+      "sha256": "cca42ef5fde94c1e5aca4dab7fb8d82393985e5b83e8e7bc8a65761dd93a1b9f"
     },
     {
       "path": "content/lessons/heap-priority-queue.md",
-      "sha256": "7c58803f80c81daf3f2a156f5d1a4020a477ac3bd574d02fdf98497f8317ba41"
+      "sha256": "9d470327145a01513840acdf9d1078f4c261e49c775af39774610f30e11511fc"
     },
     {
       "path": "content/lessons/heap-top-k.md",
-      "sha256": "e73708e2af6b20277057e22ec8c830d87299474bb085250c2f5e03f58c39ac57"
+      "sha256": "4b4a1a95937dc2ef50671576c5a10ffaf6bb805fc698696f0ded860107fc20c4"
     },
     {
       "path": "content/lessons/http-caching.md",
@@ -488,15 +488,15 @@
     },
     {
       "path": "content/lessons/linked-list-cycle.md",
-      "sha256": "02ca08fd5fd5d056aedf186eda5e1c4d68451de6365ade8366ecdb7e6ae8ec33"
+      "sha256": "e2d42a42eb834c2d636755cc15c34c440606cd402d2dd9a27b21cba8be625006"
     },
     {
       "path": "content/lessons/linked-list-reversal.md",
-      "sha256": "d0cb37a7bf4609ca5fcf0bbee045038cbeef0ad08610d36f45309b6372175ddd"
+      "sha256": "4b962d873dfb91b247b9b84696ee7daf6ca79c852ce5a555fea71db5a234fc88"
     },
     {
       "path": "content/lessons/linux-permissions-umask.md",
-      "sha256": "084b5d95df78e9e1b9e6dc4bd9d7dc620b12c08345df7ca110eb1e1aa48ecddf"
+      "sha256": "d72eae9f65c390f1ad9384e93595c24f6b2e19f95e08e4beffc0459c39e18db6"
     },
     {
       "path": "content/lessons/linux-zombie-orphan.md",
@@ -508,11 +508,11 @@
     },
     {
       "path": "content/lessons/loop-invariants.md",
-      "sha256": "5caffdffa606abd13797b11a45b60d0e985ac9e273226cdf8a56d127c5e57a08"
+      "sha256": "5140ac8d042b7a8b1afa96657dbe8a57852c6310b3fa78778a9d73f96e0a7f5a"
     },
     {
       "path": "content/lessons/lru-cache.md",
-      "sha256": "d9e7360390318cb8a4836bcc9dad11ba5ee7b0ff50c309b0e27c4a6e9b5abad4"
+      "sha256": "2140b882f052f625b9ecc534b50a01c5709103b8f72c518561a2e39a40cec488"
     },
     {
       "path": "content/lessons/mac-ip-port.md",
@@ -544,7 +544,7 @@
     },
     {
       "path": "content/lessons/merge-sort.md",
-      "sha256": "f721fc07c2014b44b937f44b39758b677c5422790c14283ee7c3048b73bf47af"
+      "sha256": "9ea5e232015968f67031a3607b285c5ff3a2f80e56f95cd6226c9e1fc2e5b38d"
     },
     {
       "path": "content/lessons/message-queue-delivery.md",
@@ -560,7 +560,7 @@
     },
     {
       "path": "content/lessons/monotonic-stack.md",
-      "sha256": "f78a2a6bfeb3fcf87bdb36acb6b404e5f55c8ca7e2477193110b116be350464d"
+      "sha256": "2864f012f4c1bc62af852c4d5434c7b957a3a096fed7f05ac4e31015687345b9"
     },
     {
       "path": "content/lessons/mutability-aliasing.md",
@@ -644,7 +644,7 @@
     },
     {
       "path": "content/lessons/prefix-sums-basic.md",
-      "sha256": "704fc3737b616d4ecf765717477cf041f9184d8e5ea4ca96832e2bb2d8335d48"
+      "sha256": "748491851716bc9e982000db73155a943e3bdc6ddda3d1761e3f40fc95e406a0"
     },
     {
       "path": "content/lessons/process-state-transitions.md",
@@ -688,7 +688,7 @@
     },
     {
       "path": "content/lessons/quick-sort-partition.md",
-      "sha256": "edf1439bb92e75fb2f9d44d7de893f0e0fd0a71feb31d0d89116da00891998ad"
+      "sha256": "0ddcd95af1601c4e3397e9dc71643b2079ee57c3c13d2bb01403a089ba9aeb24"
     },
     {
       "path": "content/lessons/race-condition-vs-data-race.md",
@@ -700,7 +700,7 @@
     },
     {
       "path": "content/lessons/recursion.md",
-      "sha256": "ab3b0578362176774d52e0d149d2a5777b07667a24ae96e957dd2729ee98af7d"
+      "sha256": "dfc745fbc8728d364245596f0f7a983d18362b401aa1689f8a3b1d14472bb0db"
     },
     {
       "path": "content/lessons/retry-exponential-backoff.md",
@@ -740,11 +740,11 @@
     },
     {
       "path": "content/lessons/sliding-window-basic.md",
-      "sha256": "93c30fc79cab4a7c3eccc0b88bfcc3d6c55726508d5fcf7530a85365b0e67b06"
+      "sha256": "68c0369f90b0e938de0987bffc3d9beb2de1bd965ed1e8ffb2a8aabdf17faeed"
     },
     {
       "path": "content/lessons/sorting-stability.md",
-      "sha256": "7e38a2e62ced21de5d49eea9602e3c078972bdbc1303585f7c8d33db9b12b774"
+      "sha256": "57dc20cb40a8493b27cc8e535a9242e47502efc9890e2969897b3a14aed09ed3"
     },
     {
       "path": "content/lessons/sql-basics.md",
@@ -796,11 +796,11 @@
     },
     {
       "path": "content/lessons/stack-queue.md",
-      "sha256": "8a47a92aa726b5a25009ade9bc10bf2d0ef4c5a6a0141e143d5373e48c6cee9d"
+      "sha256": "4bdd4b852fc3809a2b38aa4e6329dc8ef6d891e08bd75c862a558fbcc58e9259"
     },
     {
       "path": "content/lessons/stack-valid-parentheses.md",
-      "sha256": "3a1ddab0b349e81c6b7be948263a8ab64d88d5cede4eaf67a70019339b395101"
+      "sha256": "319877651f5e6e397557a146912ad42ecfa167b8797c1939f1b8ddb91e8f503f"
     },
     {
       "path": "content/lessons/stack-vs-heap.md",
@@ -808,7 +808,7 @@
     },
     {
       "path": "content/lessons/string-pattern-kmp.md",
-      "sha256": "7c7dd45ed844bc98bf6b1d8044ff68a59356127be1f1cbe25354e6aa396fe2ec"
+      "sha256": "53f1a9112608687037b5b6dc94881f30ba97f5241ea94f32d8b8c229946f3977"
     },
     {
       "path": "content/lessons/struct-enum-modeling.md",
@@ -864,7 +864,7 @@
     },
     {
       "path": "content/lessons/testing-debugging.md",
-      "sha256": "3d2367b712616c9db508c84b36ceccbb6f087036f41c64db7434085311740cec"
+      "sha256": "b728bb1b9ce48577b84573442e4e6fdafec1aaa697001ee09fd0f3edfd123951"
     },
     {
       "path": "content/lessons/text-encoding-utf8.md",
@@ -884,15 +884,15 @@
     },
     {
       "path": "content/lessons/topological-sort.md",
-      "sha256": "455addfcf0a178377dcdff941fae359bcb3b609bf14d17a6d6b68b40fa642182"
+      "sha256": "224a2a685e91cfdc24bb44d4eaffbc853a01c8d8b3eb26d8bffad3a3dcfd9581"
     },
     {
       "path": "content/lessons/tree-traversal.md",
-      "sha256": "07e567e2a6b68bab0a96b54d3e797b78765f06b84fa6c8c217793ef87c0ade72"
+      "sha256": "f3cc3581c7038018eb10ee2f95631f1ad725eed4eab5fbd34d29c852e77ae991"
     },
     {
       "path": "content/lessons/two-pointers-basic.md",
-      "sha256": "a4ec7e242fabecde0ec274cf57dd4ce0363d3f85160fcb186769d1434523f3ba"
+      "sha256": "dd8f1ab038fd52912cd6210bb3a9327e43e945592f203f8cf7a0df5bfc3ab33a"
     },
     {
       "path": "content/lessons/type-conversion-casting.md",
@@ -900,7 +900,7 @@
     },
     {
       "path": "content/lessons/union-find-basic.md",
-      "sha256": "a54bf84f49cc8b33169c4da61cfe4cc292ba5c76422a1e12216a1d4eaca228c7"
+      "sha256": "ce53516126b95b9f559905a7198ccb3bb2ad9505807a0e9c7df2258987b98111"
     },
     {
       "path": "content/lessons/unit-integration-e2e-tests.md",

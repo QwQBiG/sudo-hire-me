@@ -32,23 +32,15 @@ prerequisites: ["complexity", "stack-queue"]
 
 ## 先读代码，再观察状态
 
-下面的 JavaScript 示例限制为整数 `0..18`，使结果保持在 `Number` 的安全整数范围内，也避免让演示进入很深的调用层数。
+先读下面的伪代码。输入检查只做一次，确认 n 是 0 到 20 的整数后再调用递归函数。这里选择 20 作为上限，因为 `20!` 能用有符号 64 位整数表示，而 `21!` 已经超出范围。
 
-```javascript
-function factorial(n) {
-  if (!Number.isInteger(n) || n < 0 || n > 18) {
-    throw new RangeError("n must be an integer from 0 to 18");
-  }
-  if (n === 0) return 1;
-  return n * factorial(n - 1);
-}
-console.log(factorial(4));
-console.log(factorial(0));
+```text
+函数 factorial(n)
+    若 n = 0，返回 1
+    返回 n × factorial(n - 1)
 ```
 
-输出依次是 `24`、`1`。调用 `factorial(-1)` 会立即抛出 `RangeError`，而不是继续向更小的负数递归。
-
-这是输入合法性检查产生的错误，与递归太深导致的运行时调用栈错误不是同一件事。
+`factorial(4)` 返回 24，`factorial(0)` 直接返回 1。输入 -1 时，调用方先拒绝它。否则参数会变成 -2、-3，离基本情况越来越远。
 
 ## 逐步推演
 
@@ -97,7 +89,158 @@ factorial(3)：刚进入，n = 3
 
 把这一递归结构推广到规模 n，并按一次乘法为 O(1) 的单位成本模型分析：调用 n + 1 次，时间为 Θ(n)；没有尾调用消除时，最大深度 n + 1，辅助栈空间为 Θ(n)。
 
-上述渐近分析讨论算法结构，不是在说 JavaScript `Number` 可以精确表示任意大的阶乘。如果改用任意精度整数，数值位数不断增长，乘法成本也要重新计入。
+上述渐近分析讨论递归结构。若实际要精确计算很大的阶乘，需要考虑任意精度整数的位数增长，乘法成本也要重新计入。
+
+## 多语言示例
+
+依次输入整数 `4、0、-1、20、21`。前两项检查乘法和基本情况，后三项检查负数、允许的最大值和刚超出范围的值。递归函数假定调用方已经验证了输入，预期每行输出一个结果。
+
+```text
+24
+1
+invalid
+2432902008176640000
+invalid
+```
+
+### C
+
+```c
+#include <stdio.h>
+
+long long factorial(int n) {
+    if (n == 0) return 1;
+    return n * factorial(n - 1);
+}
+
+int main(void) {
+    const int cases[] = {4, 0, -1, 20, 21};
+    for (int i = 0; i < 5; ++i) {
+        int n = cases[i];
+        if (n < 0 || n > 20) puts("invalid");
+        else printf("%lld\n", factorial(n));
+    }
+    return 0;
+}
+```
+
+递归结果类型是 `long long`，乘法也在这个宽度下完成。只把最外层变量改成宽整数，无法补救内层已经发生的溢出。
+
+### C++
+
+```cpp
+#include <iostream>
+
+long long factorial(int n) {
+    if (n == 0) return 1;
+    return n * factorial(n - 1);
+}
+
+int main() {
+    for (int n : {4, 0, -1, 20, 21}) {
+        if (n < 0 || n > 20) std::cout << "invalid\n";
+        else std::cout << factorial(n) << '\n';
+    }
+}
+```
+
+`return n * factorial(n - 1)` 留下了一次乘法。当前层要等内层返回，才能完成自己的工作。
+
+### Python 3
+
+```python
+def factorial(n):
+    if n == 0:
+        return 1
+    return n * factorial(n - 1)
+
+for n in (4, 0, -1, 20, 21):
+    print(factorial(n) if 0 <= n <= 20 else 'invalid')
+```
+
+Python 整数可超过 64 位。这里仍按同一输入约定拒绝 21，便于逐项核对。
+
+### Rust
+
+```rust
+fn factorial(n: i64) -> i64 {
+    if n == 0 { return 1; }
+    n * factorial(n - 1)
+}
+
+fn main() {
+    for n in [4, 0, -1, 20, 21] {
+        if (0..=20).contains(&n) {
+            println!("{}", factorial(n));
+        } else {
+            println!("invalid");
+        }
+    }
+}
+```
+
+`0..=20` 包含两端。若写成 `0..20`，就会把 20 也拒绝掉。
+
+### Zig
+
+```zig
+const std = @import("std");
+
+fn factorial(n: i64) i64 {
+    if (n == 0) return 1;
+    return n * factorial(n - 1);
+}
+
+pub fn main() void {
+    for ([_]i64{ 4, 0, -1, 20, 21 }) |n| {
+        if (n < 0 or n > 20) {
+            std.debug.print("invalid\n", .{});
+        } else {
+            std.debug.print("{d}\n", .{factorial(n)});
+        }
+    }
+}
+```
+
+用有符号整数保存输入，才能先读到 -1，再决定拒绝。
+
+### Java
+
+```java
+public class Main {
+    static long factorial(int n) {
+        if (n == 0) return 1L;
+        return n * factorial(n - 1);
+    }
+
+    public static void main(String[] args) {
+        for (int n : new int[]{4, 0, -1, 20, 21}) {
+            if (n < 0 || n > 20) System.out.println("invalid");
+            else System.out.println(factorial(n));
+        }
+    }
+}
+```
+
+`int` 可以存下输入 20，却存不下 `20!`。参数类型和结果类型要分别考虑。
+
+### Kotlin
+
+```kotlin
+fun factorial(n: Int): Long {
+    if (n == 0) return 1L
+    return n.toLong() * factorial(n - 1)
+}
+
+fun main() {
+    for (n in listOf(4, 0, -1, 20, 21)) {
+        if (n !in 0..20) println("invalid")
+        else println(factorial(n))
+    }
+}
+```
+
+`1L` 是 `Long` 类型的基本情况返回值，外层依次用 1、2、3、4 与下层返回值相乘。
 
 ## 活跃调用栈实验
 
@@ -137,6 +280,8 @@ factorial(3)：刚进入，n = 3
 怎样判断一个递归函数能否结束，又该如何分析它的时间和空间复杂度？
 
 ## 面试追问
+
+**计算阶乘时，只把终止条件写成 n 等于 1，会漏掉哪种合法输入？** 会漏掉 0。若从 0 开始还要递归求 -1 的阶乘，接下来的参数就会一直减小。用 `n = 0` 作为基本情况并返回 1，可以覆盖所有非负整数。负数应由入口提前拒绝。
 
 **阶乘能不能改成循环？改完有什么变化？**
 

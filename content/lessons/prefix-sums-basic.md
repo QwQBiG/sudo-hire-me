@@ -48,7 +48,7 @@ prerequisites: ["array-linked-list", "sliding-window-basic"]
 
 ## 多语言示例
 
-同一输入 `a=[2,-1,3,4,-2]`、查询 `[1,4)`，预期输出 `6`。下面都以 `P[0]=0` 构造，调用方保证 `0≤L≤R≤n` 且累加结果可由所用整数类型表示。
+同一输入 `a=[2,-1,3,4,-2]`、查询 `[1,4)`，预期输出 `6`。下面都以 `P[0]=0` 构造，调用方保证 `0≤L≤R≤n`，每个前缀和与查询时的差值均能由所用整数类型表示。检验边界时可把两处下标都换成 5，空区间 `[5,5)` 应输出 `0`。
 
 ### C
 
@@ -89,6 +89,66 @@ left, right = 1, 4
 print(prefix[right] - prefix[left])  # 6
 ```
 
+### Rust
+
+```rust
+fn main() {
+    let a = [2_i64, -1, 3, 4, -2];
+    let mut prefix = vec![0_i64; a.len() + 1];
+    for (i, &x) in a.iter().enumerate() {
+        prefix[i + 1] = prefix[i] + x;
+    }
+    let (left, right) = (1, 4);
+    println!("{}", prefix[right] - prefix[left]);
+}
+```
+
+### Zig
+
+```zig
+const std = @import("std");
+
+pub fn main() void {
+    const a = [_]i64{ 2, -1, 3, 4, -2 };
+    var prefix: [a.len + 1]i64 = undefined;
+    prefix[0] = 0;
+    for (a, 0..) |x, i| {
+        prefix[i + 1] = prefix[i] + x;
+    }
+    std.debug.print("{d}\n", .{prefix[4] - prefix[1]});
+}
+```
+
+`undefined` 不会帮数组清零。这里先写入 `prefix[0]`，每轮再根据上一格写下一格，在查询之前填完所有位置。
+
+### Java
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        int[] a = {2, -1, 3, 4, -2};
+        long[] prefix = new long[a.length + 1];
+        for (int i = 0; i < a.length; i++) {
+            prefix[i + 1] = prefix[i] + a[i];
+        }
+        System.out.println(prefix[4] - prefix[1]);
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+fun main() {
+    val a = intArrayOf(2, -1, 3, 4, -2)
+    val prefix = LongArray(a.size + 1)
+    for (i in a.indices) {
+        prefix[i + 1] = prefix[i] + a[i]
+    }
+    println(prefix[4] - prefix[1])
+}
+```
+
 ## 易错反例
 
 - 忘记 `P[0]=0`：查询从下标 0 开始的区间时，公式失去统一起点。
@@ -110,6 +170,12 @@ print(prefix[right] - prefix[left])  # 6
 ## 开放题
 
 如果要反复查询一个数组中不同区间的元素和，你会怎样预处理数组，频繁修改元素时还适合这样做吗？
+
+## 面试追问
+
+**前缀和 P[i] 存前 i 项的和。把 a[1] 从 -1 改到 2，哪些前缀需要更新？区间 [2,5) 的和呢？** 元素增加了 3，`P[0]` 和 `P[1]` 没有包含它，所以从 `P[2]` 起每项都加 3。查询 `[2,5)` 用 `P[5] - P[2]`，两边各多了 3，结果不变。
+
+**能把前缀和换成前缀最小值，再用两个前缀求任意区间的最小值吗？** 一般不能。数组 `[1,5]` 与 `[1,9]` 的非空前缀最小值序列都是 `[1,1]`，但区间 `[1,2)` 的最小值一个是 5，一个是 9。取最小值时已经丢掉的信息，无法像加法一样通过相减恢复。
 
 ## 参考资料
 

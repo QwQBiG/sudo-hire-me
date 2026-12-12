@@ -1,15 +1,34 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Check, Copy, WrapText } from 'lucide-react';
 
-export function CodeBlock({ children }: { children: ReactNode }) {
-  const [wrap, setWrap] = useState(false);
+const languages = new Map([
+  ['c', 'C'],
+  ['cpp', 'C++'],
+  ['python', 'Python 3'],
+  ['rust', 'Rust'],
+  ['zig', 'Zig'],
+  ['java', 'Java'],
+  ['kotlin', 'Kotlin'],
+  ['javascript', 'JavaScript'],
+  ['sql', 'SQL'],
+  ['text', '文本'],
+]);
+
+export function CodeBlock({ children, language }: { children: ReactNode; language: string }) {
+  const [wrap, setWrap] = useState(() => matchMedia('(max-width: 720px)').matches);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState('');
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
   return (
     <figure className={`code-block ${wrap ? 'wrapped' : ''}`}>
       <figcaption>
-        <span>CODE</span>
+        <span>{languages.get(language) ?? (language || 'CODE')}</span>
         <div>
+          {copied && <span role="status">已复制</span>}
           <button
             aria-label="代码自动换行"
             title="代码自动换行"
@@ -29,6 +48,7 @@ export function CodeBlock({ children }: { children: ReactNode }) {
                 setCopied(true);
                 setError('');
               } catch {
+                setCopied(false);
                 setError('未能复制，请选择代码文本。');
               }
             }}

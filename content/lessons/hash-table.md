@@ -112,6 +112,386 @@ prerequisites: ["array-linked-list", "complexity"]
 
 查找结果同时显示桶内实际比较次数。桶数从 5 改为 10 时，已有键全部重新计算余数；12 位于桶 2，7 与 17 位于桶 7。可见扩容能改变分布，但不保证所有冲突都消失。这里手动改变容量只用于观察，不规定生产实现的自动扩容阈值。
 
+## 多语言示例
+
+按顺序插入 `(12, "Lin")`、`(7, "Wu")`、`(9, "Xu")`，在 5 个桶里查 7 和 17。再把已有条目迁移到 10 个桶，重新查 7。输出依次列出桶号、目标键、结果和实际比较次数。
+
+```text
+bucket 2, key 7: Wu (2)
+bucket 2, key 17: missing (2)
+bucket 7, key 7: Wu (1)
+```
+
+每个桶用一个小序列按插入顺序存储条目。`put` 遇到相同键时直接改值，遇到不同键则继续查，查完整桶仍没找到才追加。扩容时已知旧键唯一，可以根据新桶号直接追加，省掉重复查重。例子只用非负整数键、正数个桶，C 和 Zig 为每个桶预留了能装下全部 3 条记录的空间。
+
+### C
+
+```c
+#include <assert.h>
+#include <stdio.h>
+
+typedef struct { int key; const char *name; } Entry;
+typedef struct { Entry items[3]; int size; } Bucket;
+
+void append(Bucket *b, Entry e) {
+    assert(b->size < 3);
+    b->items[b->size++] = e;
+}
+
+void put(Bucket table[], int count, int key, const char *name) {
+    Bucket *b = &table[key % count];
+    for (int i = 0; i < b->size; ++i) {
+        if (b->items[i].key == key) {
+            b->items[i].name = name;
+            return;
+        }
+    }
+    append(b, (Entry){key, name});
+}
+
+void lookup(const Bucket table[], int count, int key) {
+    int index = key % count;
+    const Bucket *b = &table[index];
+    int checks = 0;
+    const char *result = "missing";
+    for (int i = 0; i < b->size; ++i) {
+        ++checks;
+        if (b->items[i].key == key) {
+            result = b->items[i].name;
+            break;
+        }
+    }
+    printf("bucket %d, key %d: %s (%d)\n", index, key, result, checks);
+}
+
+int main(void) {
+    Bucket table[5] = {0}, larger[10] = {0};
+    put(table, 5, 12, "Lin");
+    put(table, 5, 7, "Wu");
+    put(table, 5, 9, "Xu");
+    lookup(table, 5, 7);
+    lookup(table, 5, 17);
+
+    for (int i = 0; i < 5; ++i) {
+        for (int j = 0; j < table[i].size; ++j) {
+            Entry e = table[i].items[j];
+            append(&larger[e.key % 10], e);
+        }
+    }
+    lookup(larger, 10, 7);
+    return 0;
+}
+```
+
+### C++
+
+```cpp
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Entry { std::size_t key; std::string name; };
+using Table = std::vector<std::vector<Entry>>;
+
+void put(Table& table, std::size_t key, const std::string& name) {
+    auto& bucket = table[key % table.size()];
+    for (auto& item : bucket) {
+        if (item.key == key) {
+            item.name = name;
+            return;
+        }
+    }
+    bucket.push_back({key, name});
+}
+
+void lookup(const Table& table, std::size_t key) {
+    std::size_t index = key % table.size(), checks = 0;
+    std::string result = "missing";
+    for (const auto& item : table[index]) {
+        ++checks;
+        if (item.key == key) {
+            result = item.name;
+            break;
+        }
+    }
+    std::cout << "bucket " << index << ", key " << key
+              << ": " << result << " (" << checks << ")\n";
+}
+
+int main() {
+    Table table(5);
+    put(table, 12, "Lin");
+    put(table, 7, "Wu");
+    put(table, 9, "Xu");
+    lookup(table, 7);
+    lookup(table, 17);
+
+    Table larger(10);
+    for (const auto& bucket : table)
+        for (const auto& item : bucket)
+            larger[item.key % larger.size()].push_back(item);
+    lookup(larger, 7);
+}
+```
+
+### Python 3
+
+```python
+def put(table, key, name):
+    bucket = table[key % len(table)]
+    for i, (old_key, _) in enumerate(bucket):
+        if old_key == key:
+            bucket[i] = (key, name)
+            return
+    bucket.append((key, name))
+
+def lookup(table, key):
+    index = key % len(table)
+    checks = 0
+    result = "missing"
+    for old_key, name in table[index]:
+        checks += 1
+        if old_key == key:
+            result = name
+            break
+    print(f"bucket {index}, key {key}: {result} ({checks})")
+
+table = [[] for _ in range(5)]
+put(table, 12, "Lin")
+put(table, 7, "Wu")
+put(table, 9, "Xu")
+lookup(table, 7)
+lookup(table, 17)
+
+larger = [[] for _ in range(10)]
+for bucket in table:
+    for key, name in bucket:
+        larger[key % len(larger)].append((key, name))
+lookup(larger, 7)
+```
+
+这里要创建 5 个独立列表。若写成 `[[]] * 5`，每个桶都引用同一个列表，向桶 2 追加的条目也会出现在其他桶里。
+
+### Rust
+
+```rust
+type Entry = (usize, &'static str);
+
+fn put(table: &mut [Vec<Entry>], key: usize, name: &'static str) {
+    let index = key % table.len();
+    let bucket = &mut table[index];
+    for (old_key, value) in bucket.iter_mut() {
+        if *old_key == key {
+            *value = name;
+            return;
+        }
+    }
+    bucket.push((key, name));
+}
+
+fn lookup(table: &[Vec<Entry>], key: usize) {
+    let index = key % table.len();
+    let mut checks = 0;
+    let mut result = "missing";
+    for &(old_key, name) in &table[index] {
+        checks += 1;
+        if old_key == key {
+            result = name;
+            break;
+        }
+    }
+    println!("bucket {index}, key {key}: {result} ({checks})");
+}
+
+fn main() {
+    let mut table = vec![Vec::new(); 5];
+    put(&mut table, 12, "Lin");
+    put(&mut table, 7, "Wu");
+    put(&mut table, 9, "Xu");
+    lookup(&table, 7);
+    lookup(&table, 17);
+
+    let mut larger = vec![Vec::new(); 10];
+    for bucket in table {
+        for (key, name) in bucket {
+            let index = key % larger.len();
+            larger[index].push((key, name));
+        }
+    }
+    lookup(&larger, 7);
+}
+```
+
+### Zig
+
+```zig
+const std = @import("std");
+const Entry = struct { key: usize, name: []const u8 };
+const Bucket = struct {
+    items: [3]Entry = undefined,
+    size: usize = 0,
+
+    fn append(self: *Bucket, item: Entry) void {
+        std.debug.assert(self.size < self.items.len);
+        self.items[self.size] = item;
+        self.size += 1;
+    }
+};
+
+fn put(table: []Bucket, key: usize, name: []const u8) void {
+    const b = &table[key % table.len];
+    for (b.items[0..b.size]) |*item| {
+        if (item.key == key) {
+            item.name = name;
+            return;
+        }
+    }
+    b.append(.{ .key = key, .name = name });
+}
+
+fn lookup(table: []const Bucket, key: usize) void {
+    const index = key % table.len;
+    const b = &table[index];
+    var checks: usize = 0;
+    var result: []const u8 = "missing";
+    for (b.items[0..b.size]) |item| {
+        checks += 1;
+        if (item.key == key) {
+            result = item.name;
+            break;
+        }
+    }
+    std.debug.print("bucket {d}, key {d}: {s} ({d})\n", .{ index, key, result, checks });
+}
+
+pub fn main() void {
+    var table = [_]Bucket{.{}} ** 5;
+    put(&table, 12, "Lin");
+    put(&table, 7, "Wu");
+    put(&table, 9, "Xu");
+    lookup(&table, 7);
+    lookup(&table, 17);
+
+    var larger = [_]Bucket{.{}} ** 10;
+    for (&table) |*b| {
+        for (b.items[0..b.size]) |item| larger[item.key % larger.len].append(item);
+    }
+    lookup(&larger, 7);
+}
+```
+
+### Java
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    static class Entry {
+        final int key;
+        String name;
+
+        Entry(int key, String name) {
+            this.key = key;
+            this.name = name;
+        }
+    }
+
+    static List<List<Entry>> emptyTable(int count) {
+        List<List<Entry>> table = new ArrayList<>();
+        for (int i = 0; i < count; i++) table.add(new ArrayList<>());
+        return table;
+    }
+
+    static void put(List<List<Entry>> table, int key, String name) {
+        List<Entry> bucket = table.get(key % table.size());
+        for (Entry item : bucket) {
+            if (item.key == key) {
+                item.name = name;
+                return;
+            }
+        }
+        bucket.add(new Entry(key, name));
+    }
+
+    static void lookup(List<List<Entry>> table, int key) {
+        int index = key % table.size();
+        int checks = 0;
+        String result = "missing";
+        for (Entry item : table.get(index)) {
+            checks++;
+            if (item.key == key) {
+                result = item.name;
+                break;
+            }
+        }
+        System.out.printf("bucket %d, key %d: %s (%d)%n", index, key, result, checks);
+    }
+
+    public static void main(String[] args) {
+        List<List<Entry>> table = emptyTable(5);
+        put(table, 12, "Lin");
+        put(table, 7, "Wu");
+        put(table, 9, "Xu");
+        lookup(table, 7);
+        lookup(table, 17);
+
+        List<List<Entry>> larger = emptyTable(10);
+        for (List<Entry> bucket : table) {
+            for (Entry item : bucket) larger.get(item.key % larger.size()).add(item);
+        }
+        lookup(larger, 7);
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+data class Entry(val key: Int, var name: String)
+typealias Table = List<MutableList<Entry>>
+
+fun put(table: Table, key: Int, name: String) {
+    val bucket = table[key % table.size]
+    for (item in bucket) {
+        if (item.key == key) {
+            item.name = name
+            return
+        }
+    }
+    bucket.add(Entry(key, name))
+}
+
+fun lookup(table: Table, key: Int) {
+    val index = key % table.size
+    var checks = 0
+    var result = "missing"
+    for (item in table[index]) {
+        checks++
+        if (item.key == key) {
+            result = item.name
+            break
+        }
+    }
+    println("bucket $index, key $key: $result ($checks)")
+}
+
+fun main() {
+    val table = List(5) { mutableListOf<Entry>() }
+    put(table, 12, "Lin")
+    put(table, 7, "Wu")
+    put(table, 9, "Xu")
+    lookup(table, 7)
+    lookup(table, 17)
+
+    val larger = List(10) { mutableListOf<Entry>() }
+    for (bucket in table) {
+        for (item in bucket) larger[item.key % larger.size].add(item)
+    }
+    lookup(larger, 7)
+}
+```
+
 ## 为什么不能无条件说 O(1)
 
 链地址法查找的成本取决于目标桶有多长。在散列分布假设合理、负载因子有界的条件下，期望检查的条目数可保持常数量级；若 n 个键全挤进同一条链，某次查找仍可能需要 O(n) 次比较。

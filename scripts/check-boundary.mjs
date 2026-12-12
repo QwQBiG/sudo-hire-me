@@ -27,6 +27,7 @@ export const publicFiles = new Set([
   'src/styles.css',
   'src/hooks/useProgress.ts',
   'src/domain/progress.mjs',
+  'src/domain/examples.mjs',
   'src/components/Catalog.tsx',
   'src/components/Document.tsx',
   'src/components/CodeBlock.tsx',
@@ -39,6 +40,7 @@ export function assertPublicFiles(files, artifact = false) {
     const safe = artifact
       ? ['index.html', 'favicon.svg'].includes(file) ||
         /^assets\/(index|Document)-[a-zA-Z0-9_-]+\.(js|css)$/.test(file) ||
+        /^assets\/catalog-[a-zA-Z0-9_-]+\.js$/.test(file) ||
         /^(lessons|reading)\/[a-z][a-z0-9-]+\.md$/.test(file)
       : publicFiles.has(file) || /^content\/lessons\/[a-z][a-z0-9-]+\.md$/.test(file);
     if (!safe) throw new Error(`Outside public whitelist: ${file}`);

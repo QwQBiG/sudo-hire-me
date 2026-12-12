@@ -43,22 +43,41 @@ print(oct(creation_mode(0o600, 0o077)))
 
 ## 多语言示例
 
-这些函数只计算位，输入须是 0000..0777 的整数，不修改操作系统。`(0666,0022)` 应返回 0644，`(0600,0077)` 返回 0600；真实 ACL 和进程身份判断不在这些片段中。
+按顺序计算 `(0666,0022)`、`(0600,0077)`、`(0777,0027)`，统一用四位八进制输出 `0644 0600 0750`。第二组请求中本就没有组和其他人的权限，所以掩码没有清掉任何位。第三组请求是目录常见的初始模式，结果保留了所属组的读和搜索权限。
+
+这里预先限定两个输入都在八进制 `0000..0777` 内。程序只计算九个权限位，不读写系统掩码，也不创建文件。
 
 ### C
 
 ```c
+#include <stdio.h>
+
 unsigned creation_mode(unsigned requested, unsigned mask) {
     return requested & ~mask & 0777u;
 }
+
+int main(void) {
+    printf("%04o %04o %04o\n", creation_mode(0666, 0022),
+        creation_mode(0600, 0077), creation_mode(0777, 0027));
+    return 0;
+}
 ```
 
-C 的前导 0 表示八进制；无符号类型避免把负输入当有效模式。
+C 用前导 0 表示八进制，`%04o` 以八进制输出并补足四位。无符号转换不能代替输入校验，接受外部数据时应先确认范围。
 
 ### C++
 
 ```cpp
-unsigned creation_mode(unsigned requested, unsigned mask) { return requested & ~mask & 0777u; }
+#include <cstdio>
+
+unsigned creation_mode(unsigned requested, unsigned mask) {
+    return requested & ~mask & 0777u;
+}
+
+int main() {
+    std::printf("%04o %04o %04o\n", creation_mode(0666, 0022),
+        creation_mode(0600, 0077), creation_mode(0777, 0027));
+}
 ```
 
 同一按位语义，调用者仍应检查输入范围。
@@ -68,6 +87,9 @@ unsigned creation_mode(unsigned requested, unsigned mask) { return requested & ~
 ```python
 def mode(requested, mask):
     return requested & ~mask & 0o777
+
+cases = [(0o666, 0o022), (0o600, 0o077), (0o777, 0o027)]
+print(*(f'{mode(requested, mask):04o}' for requested, mask in cases))
 ```
 
 末尾掩码保留九位；本片段假定范围已经验证。
@@ -75,7 +97,14 @@ def mode(requested, mask):
 ### Rust
 
 ```rust
-fn mode(requested: u32, mask: u32) -> u32 { requested & !mask & 0o777 }
+fn mode(requested: u32, mask: u32) -> u32 {
+    requested & !mask & 0o777
+}
+
+fn main() {
+    println!("{:04o} {:04o} {:04o}", mode(0o666, 0o022),
+        mode(0o600, 0o077), mode(0o777, 0o027));
+}
 ```
 
 Rust 整数的按位取反使用 !，不是 ~。
@@ -83,7 +112,17 @@ Rust 整数的按位取反使用 !，不是 ~。
 ### Zig
 
 ```zig
-fn mode(requested: u9, mask: u9) u9 { return requested & ~mask; }
+const std = @import("std");
+
+fn mode(requested: u9, mask: u9) u9 {
+    return requested & ~mask;
+}
+
+pub fn main() void {
+    std.debug.print("{o:0>4} {o:0>4} {o:0>4}\n", .{
+        mode(0o666, 0o022), mode(0o600, 0o077), mode(0o777, 0o027),
+    });
+}
 ```
 
 Zig 0.15.2 的 u9 在类型层面限定九位，调用处用 0o 八进制字面量。
@@ -91,7 +130,16 @@ Zig 0.15.2 的 u9 在类型层面限定九位，调用处用 0o 八进制字面�
 ### Java
 
 ```java
-class Modes { static int mode(int requested, int mask) { return requested & ~mask & 0777; } }
+public class Main {
+    static int mode(int requested, int mask) {
+        return requested & ~mask & 0777;
+    }
+
+    public static void main(String[] args) {
+        System.out.printf("%04o %04o %04o%n", mode(0666, 0022),
+            mode(0600, 0077), mode(0777, 0027));
+    }
+}
 ```
 
 Java 八进制使用前导 0；结果被限制为九位非负值。
@@ -100,13 +148,22 @@ Java 八进制使用前导 0；结果被限制为九位非负值。
 
 ```kotlin
 fun mode(requested: Int, mask: Int): Int = requested and mask.inv() and 511
+
+fun main() {
+    val cases = listOf("0666" to "0022", "0600" to "0077", "0777" to "0027")
+    println(cases.joinToString(" ") { (requested, mask) ->
+        mode(requested.toInt(8), mask.toInt(8)).toString(8).padStart(4, '0')
+    })
+}
 ```
 
-Kotlin 无八进制字面量，此处十进制 511 等于八进制 0777；函数 and 是整数位运算，不能和 Boolean 的 && 混淆。
+用 `toInt(8)` 按八进制读入，`toString(8)` 按八进制输出。十进制 511 等于八进制 0777，`and` 在这里对整数逐位操作。
 
 ## 面试追问
 
-文件不可写就不能删除吗？删除的是父目录中的目录项，主要取决于父目录的写与搜索权限及粘滞位（Sticky Bit）等规则，不是只看文件自己的写位。目录 r 允许列举名称，x 允许按名称查找/穿越，二者不能混淆。权限判断还要匹配进程身份、组、ACL 和能力等，网页不模拟完整内核访问控制。
+**文件不可写就不能删除吗？** 删除的是父目录中的目录项，主要取决于父目录的写与搜索权限及粘滞位（Sticky Bit）等规则。目录 `r` 允许列举名称，`x` 允许按名称查找或穿越。实际判断还要考虑进程身份、组、ACL 和能力等。
+
+**如果父目录设置了默认 ACL，创建文件还能直接套用 umask 公式吗？** 在 Linux 上，父目录有默认 ACL 时，新对象继承默认 ACL，再移除请求模式未允许的权限，此时不直接套用进程的 umask。例如程序请求 `0666`，即便默认 ACL 允许执行，也不会由此获得执行位。[Linux umask(2)](https://man7.org/linux/man-pages/man2/umask.2.html)
 
 ## 开放题
 

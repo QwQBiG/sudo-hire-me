@@ -41,32 +41,76 @@ KMP 先给长度为 `m` 的非空模式串建前缀表。`π[i]` 记录模式前
 
 ## 多语言示例
 
-两段程序都在 ASCII 文本 `abababaca` 中查找模式 `ababaca`，预期输出匹配起点 `[2]`。接口约定模式非空；这里的下标按字符单元计，C++ `std::string` 按字节、Python 字符串按 Unicode 码点，对更复杂的用户可见字符边界需另行定义。
+在 ASCII 文本 `abababaca` 中查找非空模式 `ababaca`，预期输出全部匹配起点 `[2]`。无匹配时输出 `[]`。手算时 `i` 已指向下一个字符，循环体里的 `i` 还指向刚匹配的字符，所以代码中起点为 `i + 1 - j`。再试文本 `aaaaa` 和模式 `aaa`，应得到 `[0, 1, 2]`。
+
+下标从 0 开始。C、C++、Rust、Zig 示例按字节计，Python 3 按 Unicode 码点计，Java、Kotlin 按 UTF-16 码元计。本例的 ASCII 输入在各语言中的位置一致，换成中文或表情时应先约定下标的单位。C 和 Zig 由调用方传入长度至少为 `m` 的前缀表，找到匹配就直接打印。
+
+### C
+
+```c
+#include <stdio.h>
+#include <string.h>
+
+int find_all(const char *text, const char *p, size_t pi[], size_t capacity) {
+    size_t m = strlen(p);
+    if (m == 0 || capacity < m) return 1;
+    pi[0] = 0;
+    for (size_t i = 1; i < m; ++i) {
+        size_t j = pi[i - 1];
+        while (j > 0 && p[i] != p[j]) j = pi[j - 1];
+        if (p[i] == p[j]) ++j;
+        pi[i] = j;
+    }
+
+    size_t j = 0;
+    const char *separator = "";
+    putchar('[');
+    for (size_t i = 0; text[i] != '\0'; ++i) {
+        while (j > 0 && text[i] != p[j]) j = pi[j - 1];
+        if (text[i] == p[j]) ++j;
+        if (j == m) {
+            printf("%s%zu", separator, i + 1 - j);
+            separator = ", ";
+            j = pi[j - 1];
+        }
+    }
+    puts("]");
+    return 0;
+}
+
+int main(void) {
+    const char pattern[] = "ababaca";
+    size_t pi[sizeof pattern];
+    return find_all("abababaca", pattern, pi, sizeof pi / sizeof pi[0]);
+}
+```
 
 ### C++
 
 ```cpp
 #include <iostream>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
-std::vector<int> prefix(const std::string& p) {
-    std::vector<int> pi(p.size(), 0);
-    for (int i = 1; i < static_cast<int>(p.size()); ++i) {
-        int j = pi[i - 1];
+std::vector<std::size_t> prefix(const std::string& p) {
+    std::vector<std::size_t> pi(p.size(), 0);
+    for (std::size_t i = 1; i < p.size(); ++i) {
+        std::size_t j = pi[i - 1];
         while (j > 0 && p[i] != p[j]) j = pi[j - 1];
         if (p[i] == p[j]) ++j;
         pi[i] = j;
     }
     return pi;
 }
-std::vector<int> findAll(const std::string& text, const std::string& p) {
-    std::vector<int> pi = prefix(p), matches;
-    int j = 0;
-    for (int i = 0; i < static_cast<int>(text.size()); ++i) {
+std::vector<std::size_t> findAll(const std::string& text, const std::string& p) {
+    if (p.empty()) throw std::invalid_argument("empty pattern");
+    std::vector<std::size_t> pi = prefix(p), matches;
+    std::size_t j = 0;
+    for (std::size_t i = 0; i < text.size(); ++i) {
         while (j > 0 && text[i] != p[j]) j = pi[j - 1];
         if (text[i] == p[j]) ++j;
-        if (j == static_cast<int>(p.size())) {
+        if (j == p.size()) {
             matches.push_back(i + 1 - j);
             j = pi[j - 1];
         }
@@ -74,8 +118,11 @@ std::vector<int> findAll(const std::string& text, const std::string& p) {
     return matches;
 }
 int main() {
-    for (int start : findAll("abababaca", "ababaca")) std::cout << start << ' ';
-    std::cout << '\n';
+    auto matches = findAll("abababaca", "ababaca");
+    std::cout << '[';
+    for (std::size_t i = 0; i < matches.size(); ++i)
+        std::cout << (i ? ", " : "") << matches[i];
+    std::cout << "]\n";
 }
 ```
 
@@ -112,7 +159,142 @@ def find_all(text, pattern):
 print(find_all('abababaca', 'ababaca'))  # [2]
 ```
 
-两段实现都要求模式非空；Python 显式报错，C++ 示例固定调用非空模式，若改成对外接口也应加参数检查，不能读取空模式的 `p[0]`。
+### Rust
+
+```rust
+fn find_all(text: &[u8], p: &[u8]) -> Vec<usize> {
+    assert!(!p.is_empty(), "empty pattern");
+    let mut pi = vec![0; p.len()];
+    for i in 1..p.len() {
+        let mut j = pi[i - 1];
+        while j > 0 && p[i] != p[j] { j = pi[j - 1]; }
+        if p[i] == p[j] { j += 1; }
+        pi[i] = j;
+    }
+
+    let mut matches = Vec::new();
+    let mut j = 0;
+    for (i, &ch) in text.iter().enumerate() {
+        while j > 0 && ch != p[j] { j = pi[j - 1]; }
+        if ch == p[j] { j += 1; }
+        if j == p.len() {
+            matches.push(i + 1 - j);
+            j = pi[j - 1];
+        }
+    }
+    matches
+}
+
+fn main() {
+    println!("{:?}", find_all(b"abababaca", b"ababaca"));
+}
+```
+
+### Zig
+
+```zig
+const std = @import("std");
+
+fn findAll(text: []const u8, p: []const u8, pi: []usize) !void {
+    if (p.len == 0) return error.EmptyPattern;
+    if (pi.len < p.len) return error.BufferTooSmall;
+    pi[0] = 0;
+    for (1..p.len) |i| {
+        var k = pi[i - 1];
+        while (k > 0 and p[i] != p[k]) k = pi[k - 1];
+        if (p[i] == p[k]) k += 1;
+        pi[i] = k;
+    }
+
+    var j: usize = 0;
+    var sep: []const u8 = "";
+    std.debug.print("[", .{});
+    for (text, 0..) |ch, i| {
+        while (j > 0 and ch != p[j]) j = pi[j - 1];
+        if (ch == p[j]) j += 1;
+        if (j == p.len) {
+            std.debug.print("{s}{d}", .{ sep, i + 1 - j });
+            sep = ", ";
+            j = pi[j - 1];
+        }
+    }
+    std.debug.print("]\n", .{});
+}
+
+pub fn main() !void {
+    const pattern = "ababaca";
+    var pi: [pattern.len]usize = undefined;
+    try findAll("abababaca", pattern, &pi);
+}
+```
+
+### Java
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    static List<Integer> findAll(String text, String p) {
+        if (p.isEmpty()) throw new IllegalArgumentException("empty pattern");
+        int[] pi = new int[p.length()];
+        for (int i = 1; i < p.length(); i++) {
+            int j = pi[i - 1];
+            while (j > 0 && p.charAt(i) != p.charAt(j)) j = pi[j - 1];
+            if (p.charAt(i) == p.charAt(j)) j++;
+            pi[i] = j;
+        }
+
+        List<Integer> matches = new ArrayList<>();
+        int j = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            while (j > 0 && ch != p.charAt(j)) j = pi[j - 1];
+            if (ch == p.charAt(j)) j++;
+            if (j == p.length()) {
+                matches.add(i + 1 - j);
+                j = pi[j - 1];
+            }
+        }
+        return matches;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(findAll("abababaca", "ababaca"));
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+fun findAll(text: String, p: String): List<Int> {
+    require(p.isNotEmpty()) { "empty pattern" }
+    val pi = IntArray(p.length)
+    for (i in 1 until p.length) {
+        var j = pi[i - 1]
+        while (j > 0 && p[i] != p[j]) j = pi[j - 1]
+        if (p[i] == p[j]) j++
+        pi[i] = j
+    }
+
+    val matches = mutableListOf<Int>()
+    var j = 0
+    for ((i, ch) in text.withIndex()) {
+        while (j > 0 && ch != p[j]) j = pi[j - 1]
+        if (ch == p[j]) j++
+        if (j == p.length) {
+            matches.add(i + 1 - j)
+            j = pi[j - 1]
+        }
+    }
+    return matches
+}
+
+fun main() {
+    println(findAll("abababaca", "ababaca"))
+}
+```
 
 ## 常见误区
 
@@ -135,6 +317,12 @@ print(find_all('abababaca', 'ababaca'))  # [2]
 ## 开放题
 
 KMP 算法怎样预处理模式串，匹配失败时如何利用已匹配的信息，整个查找过程的复杂度是多少？
+
+## 面试追问
+
+**如果文本分成 `ababa` 和 `baca` 两块到达，怎样找到跨块的匹配？** 保留模式、前缀表、已匹配长度 `j` 和累计读取长度。第一块结束时 `j=5`，第二块的首字符 `b` 让 `j` 退到 3 并重新匹配。最终一共读过 9 个字符，起点为 `9−7=2`，不需要拼接或重扫两块文本。
+
+**同一段文本的一个字符可能重试多次，为什么扫描仍是线性的？** 每次回退都使 `j` 至少减少 1，而每读一个字符最多让 `j` 增加 1。`j` 从 0 开始且不会变成负数，扫完 n 个字符，所有回退加起来至多 n 次。
 
 ## 参考资料
 

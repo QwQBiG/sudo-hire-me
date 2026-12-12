@@ -32,7 +32,7 @@ prerequisites: ["array-linked-list", "tree-traversal", "complexity"]
 
 ## 取走最小值，为什么要下沉
 
-删除根 `2` 后不能直接把数组整体左移：那样既没保留完全二叉树的原数组映射，也需要线性搬移。先用最后的 `7` 填根，缩短数组，再与两个孩子中较小者交换，直到父子关系恢复：
+删除根 `2` 后，如果把数组整体左移，会得到 `[4,3,8,6,5,7]`。这仍然能画成完全二叉树，但根 4 比左孩子 3 大，堆序被破坏了，还花了线性时间搬移元素。更好的做法是先用最后的 `7` 填根，缩短数组，再与两个孩子中较小者交换，直到父子关系恢复。
 
 | 步骤 | 数组 | 观察 |
 | --- | --- | --- |
@@ -52,6 +52,231 @@ prerequisites: ["array-linked-list", "tree-traversal", "complexity"]
 ## 在实验里检查
 
 先从根看父子不变量，再逐步取走最小值。每步查看树和底部数组的同一个下标，观察为什么必须选择**较小的子节点**交换。切换另一组初始堆，自己先预测下一步，再点击验证。比较计数仅属于这段具体模拟，并非耗时测量。
+
+## 多语言示例
+
+从已经满足堆序的 `[2,4,3,8,6,5,7]` 删除一次最小值。第一行预期输出 `2`，第二行输出剩余元素的数组布局 `3 4 5 8 6 7`。注意 8 仍在 6 前面。这里手写下沉，孩子相等时选左边。
+
+读代码时记住两个条件。在下标从 0 开始、有效长度为 n 的堆里，`i < floor(n / 2)` 表示 i 至少有左孩子。右孩子却可能不存在，访问前还要单独检查。例子中 7 下沉到下标 2 时，只有下标 5 的左孩子，不能再去读下标 6。
+
+### C
+
+```c
+#include <stdbool.h>
+#include <stdio.h>
+
+bool pop_min(int h[], size_t *n, int *out) {
+    if (*n == 0) return false;
+    *out = h[0];
+    --*n;
+    if (*n == 0) return true;
+    h[0] = h[*n];
+    size_t i = 0;
+    while (i < *n / 2) {
+        size_t j = 2 * i + 1;
+        if (j + 1 < *n && h[j + 1] < h[j]) ++j;
+        if (h[i] <= h[j]) break;
+        int tmp = h[i]; h[i] = h[j]; h[j] = tmp;
+        i = j;
+    }
+    return true;
+}
+
+int main(void) {
+    int h[] = {2, 4, 3, 8, 6, 5, 7}, value;
+    size_t n = sizeof h / sizeof h[0];
+    if (!pop_min(h, &n, &value)) return 1;
+    printf("%d\n", value);
+    for (size_t i = 0; i < n; ++i) printf("%d ", h[i]);
+    putchar('\n');
+    return 0;
+}
+```
+
+`n` 是堆的有效长度，删除后数组本身还有 7 格，但最后一格已不属于堆。返回 `false` 表示空堆，此时不要读取 `out`。
+
+### C++
+
+```cpp
+#include <iostream>
+#include <stdexcept>
+#include <utility>
+#include <vector>
+
+int popMin(std::vector<int>& h) {
+    if (h.empty()) throw std::out_of_range("empty heap");
+    int value = h.front();
+    h.front() = h.back();
+    h.pop_back();
+    std::size_t i = 0;
+    while (i < h.size() / 2) {
+        std::size_t j = 2 * i + 1;
+        if (j + 1 < h.size() && h[j + 1] < h[j]) ++j;
+        if (h[i] <= h[j]) break;
+        std::swap(h[i], h[j]);
+        i = j;
+    }
+    return value;
+}
+
+int main() {
+    std::vector<int> h{2, 4, 3, 8, 6, 5, 7};
+    std::cout << popMin(h) << '\n';
+    for (int value : h) std::cout << value << ' ';
+    std::cout << '\n';
+}
+```
+
+### Python 3
+
+```python
+def pop_min(h):
+    if not h:
+        raise IndexError("empty heap")
+    value = h[0]
+    last = h.pop()
+    if not h:
+        return value
+    h[0] = last
+    i = 0
+    while i < len(h) // 2:
+        j = 2 * i + 1
+        if j + 1 < len(h) and h[j + 1] < h[j]:
+            j += 1
+        if h[i] <= h[j]:
+            break
+        h[i], h[j] = h[j], h[i]
+        i = j
+    return value
+
+
+h = [2, 4, 3, 8, 6, 5, 7]
+print(pop_min(h))
+print(*h)
+```
+
+`h.pop()` 删除末尾元素。若原来只有一个元素，这次调用后列表已经为空，再写 `h[0]` 就会越界。
+
+### Rust
+
+```rust
+fn pop_min(h: &mut Vec<i32>) -> Option<i32> {
+    if h.is_empty() { return None; }
+    let value = h.swap_remove(0);
+    let mut i = 0;
+    while i < h.len() / 2 {
+        let mut j = 2 * i + 1;
+        if j + 1 < h.len() && h[j + 1] < h[j] { j += 1; }
+        if h[i] <= h[j] { break; }
+        h.swap(i, j);
+        i = j;
+    }
+    Some(value)
+}
+
+fn main() {
+    let mut h = vec![2, 4, 3, 8, 6, 5, 7];
+    if let Some(value) = pop_min(&mut h) { println!("{value}"); }
+    for x in h { print!("{x} "); }
+    println!();
+}
+```
+
+`swap_remove(0)` 取出下标 0 的值，用末尾元素补位并缩短向量。它只完成补位，下沉仍需自己实现。
+
+### Zig
+
+```zig
+const std = @import("std");
+
+fn popMin(h: []i32, n: *usize) ?i32 {
+    if (n.* == 0) return null;
+    const value = h[0];
+    n.* -= 1;
+    if (n.* == 0) return value;
+    h[0] = h[n.*];
+    var i: usize = 0;
+    while (i < n.* / 2) {
+        var j = 2 * i + 1;
+        if (j + 1 < n.* and h[j + 1] < h[j]) j += 1;
+        if (h[i] <= h[j]) break;
+        std.mem.swap(i32, &h[i], &h[j]);
+        i = j;
+    }
+    return value;
+}
+
+pub fn main() void {
+    var h = [_]i32{ 2, 4, 3, 8, 6, 5, 7 };
+    var n: usize = h.len;
+    const value = popMin(&h, &n) orelse return;
+    std.debug.print("{d}\n", .{value});
+    for (h[0..n]) |x| std.debug.print("{d} ", .{x});
+    std.debug.print("\n", .{});
+}
+```
+
+### Java
+
+```java
+import java.util.NoSuchElementException;
+
+public class Main {
+    private final int[] h = {2, 4, 3, 8, 6, 5, 7};
+    private int n = h.length;
+
+    int popMin() {
+        if (n == 0) throw new NoSuchElementException("empty heap");
+        int value = h[0];
+        h[0] = h[--n];
+        int i = 0;
+        while (i < n / 2) {
+            int j = 2 * i + 1;
+            if (j + 1 < n && h[j + 1] < h[j]) ++j;
+            if (h[i] <= h[j]) break;
+            int tmp = h[i]; h[i] = h[j]; h[j] = tmp;
+            i = j;
+        }
+        return value;
+    }
+
+    public static void main(String[] args) {
+        Main heap = new Main();
+        System.out.println(heap.popMin());
+        for (int i = 0; i < heap.n; i++) System.out.print(heap.h[i] + " ");
+        System.out.println();
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+fun popMin(h: MutableList<Int>): Int {
+    if (h.isEmpty()) throw NoSuchElementException("empty heap")
+    val value = h[0]
+    val last = h.removeAt(h.lastIndex)
+    if (h.isEmpty()) return value
+    h[0] = last
+    var i = 0
+    while (i < h.size / 2) {
+        var j = 2 * i + 1
+        if (j + 1 < h.size && h[j + 1] < h[j]) j++
+        if (h[i] <= h[j]) break
+        val tmp = h[i]
+        h[i] = h[j]
+        h[j] = tmp
+        i = j
+    }
+    return value
+}
+
+fun main() {
+    val h = arrayListOf(2, 4, 3, 8, 6, 5, 7)
+    println(popMin(h))
+    println(h.joinToString(" "))
+}
+```
 
 ## 常见误区
 
@@ -79,6 +304,8 @@ prerequisites: ["array-linked-list", "tree-traversal", "complexity"]
 **从最后一个非叶节点开始，依次向根做下沉调整，为什么建堆的时间上界能从 O(n log n) 收紧到 O(n)？**
 
 看所有节点合计最多下沉多少层。n 个节点中，最多 `⌊n/2⌋` 个节点能下沉至少 1 层，最多 `⌊n/4⌋` 个能下沉至少 2 层，依此类推。把每一层可能发生的下沉次数相加，小于 `n/2 + n/4 + n/8 + … = n`，所以建堆用时 O(n)。
+
+**删除最小值后，根是 7，左右孩子分别是 4 和 3。既然都比 7 小，能随便挑一个交换吗？** 若先换 4，根会变成 4，但右孩子 3 仍比它小。接下来沿左子树调整也修不到右边。换较小的 3 才能一次修好这一层，随后只需追踪 7 所在的子树。
 
 ## 参考资料
 

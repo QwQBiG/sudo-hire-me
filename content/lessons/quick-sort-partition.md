@@ -53,7 +53,61 @@ Lomuto 分区可选末元素作 pivot，扫描其他元素，用 `i` 划出 `<pi
 
 ## 多语言示例
 
-两段程序都先对 `[8,3,6,2,5]` 做一次分区，输出 `pivot index 2` 与数组 `[3,2,5,8,6]`；随后递归排序 pivot 两侧，得到 `[2,3,5,6,8]`。示例输入是非空数组，代码的区间参数为闭区间 `[lo,hi]`。
+输入 `[8,3,6,2,5]`。先独立做一次分区并打印基准下标、当前数组，再递归排序两侧。预期输出三行。
+
+```text
+pivot index 2
+3 2 5 8 6
+2 3 5 6 8
+```
+
+分区要求区间非空，递归排序在区间为空或长度为 1 时直接结束。下标参数使用闭区间 `[lo,hi]`，约定数组长度在索引类型范围内。Rust 和 Zig 用切片表示子数组，切片内的下标从 0 开始。
+
+### C
+
+```c
+#include <stdio.h>
+
+void swap(int *x, int *y) {
+    int t = *x;
+    *x = *y;
+    *y = t;
+}
+
+int partition(int a[], int lo, int hi) {
+    int pivot = a[hi], i = lo;
+    for (int j = lo; j < hi; ++j) {
+        if (a[j] < pivot) {
+            swap(&a[i], &a[j]);
+            ++i;
+        }
+    }
+    swap(&a[i], &a[hi]);
+    return i;
+}
+
+void quick_sort(int a[], int lo, int hi) {
+    if (lo >= hi) return;
+    int p = partition(a, lo, hi);
+    quick_sort(a, lo, p - 1);
+    quick_sort(a, p + 1, hi);
+}
+
+void show(const int a[], int n) {
+    for (int i = 0; i < n; ++i) printf("%d%c", a[i], i + 1 == n ? '\n' : ' ');
+}
+
+int main(void) {
+    int a[] = {8, 3, 6, 2, 5};
+    int p = partition(a, 0, 4);
+    printf("pivot index %d\n", p);
+    show(a, 5);
+    quick_sort(a, 0, p - 1);
+    quick_sort(a, p + 1, 4);
+    show(a, 5);
+    return 0;
+}
+```
 
 ### C++
 
@@ -77,8 +131,8 @@ void quickSort(std::vector<int>& a, int lo, int hi) {
     quickSort(a, p + 1, hi);
 }
 void print(const std::vector<int>& a) {
-    for (int value : a) std::cout << value << ' ';
-    std::cout << '\n';
+    for (std::size_t i = 0; i < a.size(); ++i)
+        std::cout << a[i] << (i + 1 == a.size() ? '\n' : ' ');
 }
 int main() {
     std::vector<int> a{8, 3, 6, 2, 5};
@@ -114,10 +168,189 @@ def quick_sort(a, lo, hi):
 a = [8, 3, 6, 2, 5]
 p = partition(a, 0, len(a) - 1)
 print('pivot index', p)  # pivot index 2
-print(a)                 # [3, 2, 5, 8, 6]
+print(*a)                # 3 2 5 8 6
 quick_sort(a, 0, p - 1)
 quick_sort(a, p + 1, len(a) - 1)
-print(a)                 # [2, 3, 5, 6, 8]
+print(*a)                # 2 3 5 6 8
+```
+
+### Rust
+
+```rust
+fn partition(a: &mut [i32]) -> usize {
+    let last = a.len() - 1;
+    let pivot = a[last];
+    let mut i = 0;
+    for j in 0..last {
+        if a[j] < pivot {
+            a.swap(i, j);
+            i += 1;
+        }
+    }
+    a.swap(i, last);
+    i
+}
+
+fn quick_sort(a: &mut [i32]) {
+    if a.len() < 2 { return; }
+    let p = partition(a);
+    quick_sort(&mut a[..p]);
+    quick_sort(&mut a[p + 1..]);
+}
+
+fn show(a: &[i32]) {
+    for (i, x) in a.iter().enumerate() {
+        if i > 0 { print!(" "); }
+        print!("{x}");
+    }
+    println!();
+}
+
+fn main() {
+    let mut a = [8, 3, 6, 2, 5];
+    let p = partition(&mut a);
+    println!("pivot index {p}");
+    show(&a);
+    quick_sort(&mut a[..p]);
+    quick_sort(&mut a[p + 1..]);
+    show(&a);
+}
+```
+
+`a[..p]` 的右端不包含 `p`。即使基准落在第 0 位，左切片也只是空切片，避免了无符号下标减一。
+
+### Zig
+
+```zig
+const std = @import("std");
+
+fn partition(a: []i32) usize {
+    const last = a.len - 1;
+    const pivot = a[last];
+    var i: usize = 0;
+    for (0..last) |j| {
+        if (a[j] < pivot) {
+            std.mem.swap(i32, &a[i], &a[j]);
+            i += 1;
+        }
+    }
+    std.mem.swap(i32, &a[i], &a[last]);
+    return i;
+}
+
+fn quickSort(a: []i32) void {
+    if (a.len < 2) return;
+    const p = partition(a);
+    quickSort(a[0..p]);
+    quickSort(a[p + 1 ..]);
+}
+
+fn show(a: []const i32) void {
+    for (a, 0..) |x, i| {
+        if (i > 0) std.debug.print(" ", .{});
+        std.debug.print("{d}", .{x});
+    }
+    std.debug.print("\n", .{});
+}
+
+pub fn main() void {
+    var a = [_]i32{ 8, 3, 6, 2, 5 };
+    const p = partition(&a);
+    std.debug.print("pivot index {d}\n", .{p});
+    show(&a);
+    quickSort(a[0..p]);
+    quickSort(a[p + 1 ..]);
+    show(&a);
+}
+```
+
+### Java
+
+```java
+public class Main {
+    static void swap(int[] a, int i, int j) {
+        int temp = a[i];
+        a[i] = a[j];
+        a[j] = temp;
+    }
+
+    static int partition(int[] a, int lo, int hi) {
+        int pivot = a[hi], i = lo;
+        for (int j = lo; j < hi; j++) {
+            if (a[j] < pivot) {
+                swap(a, i, j);
+                i++;
+            }
+        }
+        swap(a, i, hi);
+        return i;
+    }
+
+    static void quickSort(int[] a, int lo, int hi) {
+        if (lo >= hi) return;
+        int p = partition(a, lo, hi);
+        quickSort(a, lo, p - 1);
+        quickSort(a, p + 1, hi);
+    }
+
+    static void show(int[] a) {
+        for (int i = 0; i < a.length; i++) {
+            if (i > 0) System.out.print(" ");
+            System.out.print(a[i]);
+        }
+        System.out.println();
+    }
+
+    public static void main(String[] args) {
+        int[] a = {8, 3, 6, 2, 5};
+        int p = partition(a, 0, a.length - 1);
+        System.out.println("pivot index " + p);
+        show(a);
+        quickSort(a, 0, p - 1);
+        quickSort(a, p + 1, a.length - 1);
+        show(a);
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+fun IntArray.swap(i: Int, j: Int) {
+    val temp = this[i]
+    this[i] = this[j]
+    this[j] = temp
+}
+
+fun partition(a: IntArray, lo: Int, hi: Int): Int {
+    val pivot = a[hi]
+    var i = lo
+    for (j in lo until hi) {
+        if (a[j] < pivot) {
+            a.swap(i, j)
+            i++
+        }
+    }
+    a.swap(i, hi)
+    return i
+}
+
+fun quickSort(a: IntArray, lo: Int, hi: Int) {
+    if (lo >= hi) return
+    val p = partition(a, lo, hi)
+    quickSort(a, lo, p - 1)
+    quickSort(a, p + 1, hi)
+}
+
+fun main() {
+    val a = intArrayOf(8, 3, 6, 2, 5)
+    val p = partition(a, 0, a.lastIndex)
+    println("pivot index $p")
+    println(a.joinToString(" "))
+    quickSort(a, 0, p - 1)
+    quickSort(a, p + 1, a.lastIndex)
+    println(a.joinToString(" "))
+}
 ```
 
 ## 错误反例

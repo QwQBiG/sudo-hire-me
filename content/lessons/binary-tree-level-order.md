@@ -52,7 +52,38 @@ prerequisites: ["tree-traversal", "stack-queue", "graph-bfs"]
 
 ## 多语言示例
 
-两段程序都构造上图并输出三层 `A / B C / D E F`。示例树无共享子节点和环；若把同一代码用于一般图，需要额外的已访问集合。
+七个程序都构造上图并按层输出 `A / B C / D E F`，斜线表示换层。这里没有共享子节点或环。使用下标的版本将 A 到 F 编号为 0 到 5，C 的左孩子为空，右孩子是 F。
+
+### C
+
+```c
+#include <stdio.h>
+
+static void levels(int root) {
+    if (root == -1) return;
+    const int child[6][2] = {
+        {1,2}, {3,4}, {-1,5}, {-1,-1}, {-1,-1}, {-1,-1}
+    };
+    int q[6] = {root}, head = 0, tail = 1;
+    while (head < tail) {
+        int end = tail;
+        while (head < end) {
+            int u = q[head++];
+            printf("%c ", "ABCDEF"[u]);
+            for (int i = 0; i < 2; ++i) {
+                int v = child[u][i];
+                if (v != -1) q[tail++] = v;
+            }
+        }
+        putchar('\n');
+    }
+}
+
+int main(void) { levels(0); }
+```
+
+`end` 是本轮开始时的队尾，孩子入队只移动 `tail`。这里为整棵树预留了 6 格，推广到 n 个节点会占 `O(n)` 空间。若要只保留待处理节点，可以使用循环队列。
+
 
 ### C++
 
@@ -120,8 +151,115 @@ def levels(root):
     return result
 
 root = Node('A', Node('B', Node('D'), Node('E')), Node('C', None, Node('F')))
-print(levels(root))  # [['A'], ['B', 'C'], ['D', 'E', 'F']]
+for level in levels(root):
+    print(*level)
 ```
+
+### Rust
+
+```rust
+use std::collections::VecDeque;
+
+fn main() {
+    let children = [
+        [Some(1), Some(2)], [Some(3), Some(4)], [None, Some(5)],
+        [None, None], [None, None], [None, None],
+    ];
+    let mut q = VecDeque::from([0_usize]);
+    while !q.is_empty() {
+        let count = q.len();
+        for _ in 0..count {
+            let u = q.pop_front().unwrap();
+            print!("{} ", b"ABCDEF"[u] as char);
+            for &v in children[u].iter().flatten() { q.push_back(v); }
+        }
+        println!();
+    }
+}
+```
+
+`flatten()` 按顺序跳过 `None`，所以即使 C 没有左孩子，也能把右孩子 F 入队。
+
+### Zig
+
+```zig
+const std = @import("std");
+
+pub fn main() void {
+    const child = [_][2]?usize{
+        .{ 1, 2 }, .{ 3, 4 }, .{ null, 5 },
+        .{ null, null }, .{ null, null }, .{ null, null },
+    };
+    var q: [child.len]usize = undefined;
+    q[0] = 0;
+    var head: usize = 0;
+    var tail: usize = 1;
+    while (head < tail) {
+        const end = tail;
+        while (head < end) : (head += 1) {
+            const u = q[head];
+            std.debug.print("{c} ", .{"ABCDEF"[u]});
+            for (child[u]) |entry| {
+                if (entry) |v| {
+                    q[tail] = v;
+                    tail += 1;
+                }
+            }
+        }
+        std.debug.print("\n", .{});
+    }
+}
+```
+
+与 C 版本一样，队列为每个节点预留一格。`null` 表示没有孩子，输出写到标准错误流。
+
+### Java
+
+```java
+import java.util.ArrayDeque;
+
+public class Main {
+    public static void main(String[] args) {
+        int[][] child = {{1,2}, {3,4}, {-1,5}, {-1,-1}, {-1,-1}, {-1,-1}};
+        ArrayDeque<Integer> q = new ArrayDeque<>();
+        q.addLast(0);
+        while (!q.isEmpty()) {
+            int count = q.size();
+            for (int i = 0; i < count; i++) {
+                int u = q.removeFirst();
+                System.out.print("ABCDEF".charAt(u) + " ");
+                for (int v : child[u]) if (v != -1) q.addLast(v);
+            }
+            System.out.println();
+        }
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.util.ArrayDeque
+
+fun main() {
+    val child = arrayOf(
+        intArrayOf(1, 2), intArrayOf(3, 4), intArrayOf(-1, 5),
+        intArrayOf(-1, -1), intArrayOf(-1, -1), intArrayOf(-1, -1)
+    )
+    val q = ArrayDeque<Int>()
+    q.addLast(0)
+    while (q.isNotEmpty()) {
+        repeat(q.size) {
+            val u = q.removeFirst()
+            print("ABCDEF"[u] + " ")
+            for (v in child[u]) if (v != -1) q.addLast(v)
+        }
+        println()
+    }
+}
+```
+
+`repeat(q.size)` 的实参只在调用前求值一次，和先把长度存到 `count` 再循环效果相同。
 
 ## 错误反例
 
@@ -141,6 +279,12 @@ print(levels(root))  # [['A'], ['B', 'C'], ['D', 'E', 'F']]
 ## 开放题
 
 怎样从上到下逐层输出二叉树的节点，如何分清相邻两层并估算遍历开销？
+
+## 面试追问
+
+**二叉树最大层宽为 w，层序遍历时队列最多只有 w 个节点吗？** 可能更多。假设这一层有 4 个节点，前两个各有两个孩子，后两个没有孩子。处理完前两个，队列还剩本层的 2 个节点，又加入下一层的 4 个节点，共 6 个。若其他层都不超过 4 个节点，就有 `w = 4`。队列同时只涉及相邻两层，长度至多 `2w`，所以辅助空间仍可做到 `O(w)`。
+
+**只想得到二叉树从右侧能看到的节点，怎样改层序遍历？** 仍按左孩子、右孩子的顺序入队。每轮固定本层的 `count`，只记录这一轮第 `count` 个出队的节点。例如三层依次为 `[A]`、`[B,C]`、`[D,E,F]`，从右侧能看到 A、C、F。
 
 ## 参考资料
 

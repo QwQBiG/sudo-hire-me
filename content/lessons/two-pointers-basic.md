@@ -58,7 +58,42 @@ return 无解
 
 ## 多语言示例
 
-三段程序均使用已排序输入 `[1,2,4,6,8,11]`、目标 `10`，预期输出下标 `1 4`；结果是这一组输入的下标，不是数值。代码只承诺输入已排序，未排序输入不属于该接口。
+在有序数组 `[1,2,4,6,8,11]` 中找和为 `10` 的一对不同下标。七段程序都预期输出 `1 4`，对应元素为 `2` 和 `8`。找不到时打印 `not found`。假设数组长度能用有符号 32 位整数表示，元素都在有符号 32 位范围内，求和前先扩大到足够宽的类型。
+
+### C
+
+```c
+#include <stdio.h>
+#include <stdbool.h>
+#include <stdint.h>
+
+bool two_sum(const int32_t a[], size_t n, int64_t target, size_t pair[2]) {
+    if (n < 2) return false;
+    size_t left = 0, right = n - 1;
+    while (left < right) {
+        int64_t sum = (int64_t)a[left] + a[right];
+        if (sum == target) {
+            pair[0] = left;
+            pair[1] = right;
+            return true;
+        }
+        if (sum < target) ++left;
+        else --right;
+    }
+    return false;
+}
+
+int main(void) {
+    const int32_t a[] = {1, 2, 4, 6, 8, 11};
+    size_t pair[2];
+    if (two_sum(a, sizeof a / sizeof a[0], 10, pair))
+        printf("%zu %zu\n", pair[0], pair[1]);
+    else puts("not found");
+    return 0;
+}
+```
+
+`size_t` 是无符号类型，空数组要先返回，避免 `n - 1` 回绕成一个很大的下标。调用者只在返回 `true` 时读取 `pair`。
 
 ### C++
 
@@ -101,7 +136,11 @@ def two_sum(a, target):
             right -= 1
     return None
 
-print(two_sum([1, 2, 4, 6, 8, 11], 10))  # (1, 4)
+answer = two_sum([1, 2, 4, 6, 8, 11], 10)
+if answer is None:
+    print("not found")
+else:
+    print(*answer)
 ```
 
 ### Rust
@@ -119,10 +158,82 @@ fn two_sum(a: &[i64], target: i64) -> Option<(usize, usize)> {
     None
 }
 
-fn main() { println!("{:?}", two_sum(&[1, 2, 4, 6, 8, 11], 10)); }
+fn main() {
+    match two_sum(&[1, 2, 4, 6, 8, 11], 10) {
+        Some((l, r)) => println!("{l} {r}"),
+        None => println!("not found"),
+    }
+}
 ```
 
 Rust 版的 `right` 是不包含的右边界，避免空切片时计算 `len-1`；比较用更宽的 `i128`，避免两个 `i64` 相加溢出。
+
+### Zig
+
+```zig
+const std = @import("std");
+
+fn twoSum(a: []const i32, target: i64) ?[2]usize {
+    if (a.len < 2) return null;
+    var left: usize = 0;
+    var right = a.len - 1;
+    while (left < right) {
+        const sum = @as(i64, a[left]) + a[right];
+        if (sum == target) return .{ left, right };
+        if (sum < target) left += 1 else right -= 1;
+    }
+    return null;
+}
+
+pub fn main() void {
+    if (twoSum(&.{ 1, 2, 4, 6, 8, 11 }, 10)) |pair| {
+        std.debug.print("{d} {d}\n", .{ pair[0], pair[1] });
+    } else std.debug.print("not found\n", .{});
+}
+```
+
+### Java
+
+```java
+public class Main {
+    static int[] twoSum(int[] a, long target) {
+        int left = 0, right = a.length - 1;
+        while (left < right) {
+            long sum = (long) a[left] + a[right];
+            if (sum == target) return new int[]{left, right};
+            if (sum < target) left++;
+            else right--;
+        }
+        return null;
+    }
+
+    public static void main(String[] args) {
+        int[] pair = twoSum(new int[]{1, 2, 4, 6, 8, 11}, 10);
+        System.out.println(pair == null ? "not found" : pair[0] + " " + pair[1]);
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+fun twoSum(a: IntArray, target: Long): Pair<Int, Int>? {
+    var left = 0
+    var right = a.lastIndex
+    while (left < right) {
+        val sum = a[left].toLong() + a[right]
+        if (sum == target) return left to right
+        if (sum < target) left++ else right--
+    }
+    return null
+}
+
+fun main() {
+    val pair = twoSum(intArrayOf(1, 2, 4, 6, 8, 11), 10L)
+    if (pair == null) println("not found")
+    else println(pair.first.toString() + " " + pair.second)
+}
+```
 
 ## 容易说错的地方
 
@@ -145,6 +256,10 @@ Rust 版的 `right` 是不包含的右边界，避免空切片时计算 `len-1`�
 ## 开放题
 
 在升序数组中，怎样找出两个不同下标，使对应元素之和等于目标值，为什么能安全排除其他配对？
+
+## 面试追问
+
+**数组无序、必须返回原下标，还能用双指针找目标和吗？** 可以把每个数和原下标绑在一起，按数值排序后再做双指针扫描。例如 `[8, 1, 2]` 中找和为 10 的一对，排序后命中的是 `2` 和 `8`，带回的原下标是 2 和 0。排序通常花 `O(n log n)` 时间。如果能用额外空间，也可一边查找差值一边把已见元素存进哈希表，平均时间 `O(n)`。
 
 ## 参考资料
 

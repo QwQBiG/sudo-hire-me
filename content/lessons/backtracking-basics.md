@@ -34,7 +34,7 @@ prerequisites: ["recursion", "graph-dfs"]
 
 ### 撤销 A，展开 B
 
-A 开头的两条路径已处理，撤销 C、A 后恢复 `path=[]`、`used={}`。接着选 B，按候选顺序得到 `BAC` 与 `BCA`。若漏掉撤销 A，B 分支会错误地认为 A 已用过。
+输出 `ACB` 后按 B、C、A 的顺序撤销，恢复到 `path=[]`、`used={}`。接着选 B，按候选顺序得到 `BAC` 与 `BCA`。若漏掉撤销 A，B 分支会错误地认为 A 已用过。
 
 ### 展开 C 并结束
 
@@ -52,7 +52,37 @@ A 开头的两条路径已处理，撤销 C、A 后恢复 `path=[]`、`used={}`�
 
 ## 多语言示例
 
-两段独立程序都按 A、B、C 候选顺序输出六行 `ABC`、`ACB`、`BAC`、`BCA`、`CAB`、`CBA`。输入假定三个字符互不相同。
+输入三个互不相同的字符 A、B、C。每一层都按这个顺序试牌，预期输出六行 `ABC`、`ACB`、`BAC`、`BCA`、`CAB`、`CBA`。可以用可变长路径配合插入和弹出，也可以预留三个字符的位置，用递归深度标记当前有效长度。
+
+### C
+
+```c
+#include <stdbool.h>
+#include <stdio.h>
+
+void generate(char path[], bool used[], int depth) {
+    if (depth == 3) {
+        puts(path);
+        return;
+    }
+    for (int i = 0; i < 3; ++i) {
+        if (used[i]) continue;
+        used[i] = true;
+        path[depth] = "ABC"[i];
+        generate(path, used, depth + 1);
+        used[i] = false;
+    }
+}
+
+int main(void) {
+    char path[4] = {0};
+    bool used[3] = {false};
+    generate(path, used, 0);
+    return 0;
+}
+```
+
+`path[3]` 始终保留终止符。递归返回后，调用方的 `depth` 没变，下一张牌直接覆盖 `path[depth]`。
 
 ### C++
 
@@ -106,6 +136,113 @@ def generate():
 generate()
 ```
 
+### Rust
+
+```rust
+fn generate(items: &[char], used: &mut [bool], path: &mut Vec<char>) {
+    if path.len() == items.len() {
+        println!("{}", path.iter().collect::<String>());
+        return;
+    }
+    for (i, &item) in items.iter().enumerate() {
+        if used[i] { continue; }
+        used[i] = true;
+        path.push(item);
+        generate(items, used, path);
+        path.pop();
+        used[i] = false;
+    }
+}
+
+fn main() {
+    generate(&['A', 'B', 'C'], &mut [false; 3], &mut Vec::new());
+}
+```
+
+所有递归层复用同一个 `Vec`，完成一个分支后，`pop` 撤销本层添加的那张牌。
+
+### Zig
+
+```zig
+const std = @import("std");
+const items = "ABC";
+
+fn generate(path: *[items.len]u8, used: *[items.len]bool, depth: usize) void {
+    if (depth == items.len) {
+        std.debug.print("{s}\n", .{path});
+        return;
+    }
+    for (items, 0..) |item, i| {
+        if (used[i]) continue;
+        used[i] = true;
+        defer used[i] = false;
+        path[depth] = item;
+        generate(path, used, depth + 1);
+    }
+}
+
+pub fn main() void {
+    var path: [items.len]u8 = undefined;
+    var used = [_]bool{false} ** items.len;
+    generate(&path, &used, 0);
+}
+```
+
+`defer` 写在循环体内，每次迭代结束就恢复本次使用的标记。只有路径写满后才读取整段字符。
+
+### Java
+
+```java
+public class Main {
+    static void generate(char[] items, boolean[] used, char[] path, int depth) {
+        if (depth == items.length) {
+            System.out.println(path);
+            return;
+        }
+        for (int i = 0; i < items.length; i++) {
+            if (used[i]) continue;
+            used[i] = true;
+            path[depth] = items[i];
+            generate(items, used, path, depth + 1);
+            used[i] = false;
+        }
+    }
+
+    public static void main(String[] args) {
+        char[] items = "ABC".toCharArray();
+        generate(items, new boolean[items.length], new char[items.length], 0);
+    }
+}
+```
+
+`println(char[])` 直接打印字符。如果要把所有排列保存起来，可以在叶子处用 `new String(path)` 记录当时的值。
+
+### Kotlin
+
+```kotlin
+fun main() {
+    val items = "ABC"
+    val path = CharArray(items.length)
+    val used = BooleanArray(items.length)
+    fun generate(depth: Int) {
+        if (depth == items.length) {
+            println(path.concatToString())
+            return
+        }
+        for (i in items.indices) {
+            if (used[i]) continue
+            used[i] = true
+            path[depth] = items[i]
+            generate(depth + 1)
+            used[i] = false
+        }
+    }
+    generate(0)
+}
+```
+
+局部函数共享外层的 `path` 和 `used`，每一次调用都有自己的 `depth`。
+
 ## 边界与反例
 
 - 输入 `"AA"` 时两个下标不同，但两条生成路径显示的字符串同为 `AA`；“不同下标”不等于“不同结果”，需要排序后跳过同层重复选择或使用集合去重。
@@ -127,6 +264,12 @@ generate()
 ## 开放题
 
 怎样用回溯法生成 n 个不同元素的全部排列，如何分析搜索过程和保存结果各自的开销？
+
+## 面试追问
+
+**输入两张 A 和一张 B，只输出不同的排列，仅靠下标标记能去重吗？** 两个 A 的下标不同，交换它们后输出却一样。可以按字符计剩余张数，初始 A 有 2 张、B 有 1 张。每层按字符选择，选中减一，回退加一，得到 `AAB`、`ABA`、`BAA` 三种结果。
+
+**用同一个可变列表 path 生成所有排列，在叶子处直接保存 path 的引用会怎样？** 每个结果都指向同一个列表。若递归结束时已把路径元素逐个弹出，最后看到的就可能是一组空列表。应该在叶子处复制当前路径，例如 Python 中保存 `path.copy()`。当元素是字符时，浅拷贝就够用。
 
 ## 参考资料
 

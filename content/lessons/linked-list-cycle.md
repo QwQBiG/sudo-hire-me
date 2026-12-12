@@ -44,7 +44,44 @@ Floyd 快慢指针算法（Floyd's Cycle-Finding Algorithm）让慢指针每轮�
 
 ## 多语言示例
 
-两段程序都构造 `A→B→C→D→E→C`，预期输出入口 `C`。函数返回的是节点引用，而不是节点值；若无环则返回空引用。
+各段程序都构造 `A→B→C→D→E→C`，预期输出入口 `C`。函数通过节点引用、指针或数组下标标识入口，无环时返回对应的空值。打印节点名字只是为了方便核对，判环过程中不比较名字。
+
+### C
+
+```c
+#include <stdio.h>
+
+typedef struct Node {
+    char name;
+    struct Node *next;
+} Node;
+
+Node *cycle_entry(Node *head) {
+    Node *slow = head, *fast = head;
+    while (fast && fast->next) {
+        slow = slow->next;
+        fast = fast->next->next;
+        if (slow == fast) {
+            Node *seeker = head;
+            while (seeker != slow) {
+                seeker = seeker->next;
+                slow = slow->next;
+            }
+            return seeker;
+        }
+    }
+    return NULL;
+}
+
+int main(void) {
+    Node e = {'E', NULL}, d = {'D', &e}, c = {'C', &d};
+    Node b = {'B', &c}, a = {'A', &b};
+    e.next = &c;
+    Node *entry = cycle_entry(&a);
+    printf("%c\n", entry ? entry->name : '-');
+    return 0;
+}
+```
 
 ### C++
 
@@ -103,10 +140,146 @@ def cycle_entry(head):
 a, b, c, d, e = (Node(name) for name in 'ABCDE')
 a.next, b.next, c.next, d.next, e.next = b, c, d, e, c
 entry = cycle_entry(a)
-print(entry.name if entry else 'none')  # C
+print(entry.name if entry else '-')  # C
 ```
 
 Python 用 `is` 比较身份，不用可能重载的 `==`。C++ 的 `Node*` 比较也是节点地址比较；不能只比较 `name`。
+
+### Rust
+
+```rust
+fn cycle_entry(next: &[Option<usize>], head: Option<usize>) -> Option<usize> {
+    let start = head?;
+    let (mut slow, mut fast) = (start, start);
+    loop {
+        fast = next[next[fast]?]?;
+        slow = next[slow]?;
+        if slow == fast { break; }
+    }
+    let mut seeker = start;
+    while seeker != slow {
+        seeker = next[seeker]?;
+        slow = next[slow]?;
+    }
+    Some(seeker)
+}
+
+fn main() {
+    let names = ['A', 'B', 'C', 'D', 'E'];
+    let next = [Some(1), Some(2), Some(3), Some(4), Some(2)];
+    let entry = cycle_entry(&next, Some(0));
+    println!("{}", entry.map_or('-', |i| names[i]));
+}
+```
+
+Rust 版本用数组下标表示节点身份，约定每个非空下标都有效，`next[4] = Some(2)` 表示 E 指向 C。`?` 遇到 `None` 会提前返回无环。数组是输入链表的存储形式，算法只额外保存几个位置。
+
+### Zig
+
+```zig
+const std = @import("std");
+const Node = struct { name: u8, next: ?*Node = null };
+
+fn cycleEntry(head: ?*Node) ?*Node {
+    const start = head orelse return null;
+    var slow = start;
+    var fast = start;
+    while (true) {
+        const first = fast.next orelse return null;
+        fast = first.next orelse return null;
+        slow = slow.next.?;
+        if (slow == fast) break;
+    }
+    var seeker = start;
+    while (seeker != slow) {
+        seeker = seeker.next.?;
+        slow = slow.next.?;
+    }
+    return seeker;
+}
+
+pub fn main() void {
+    var e = Node{ .name = 'E' };
+    var d = Node{ .name = 'D', .next = &e };
+    var c = Node{ .name = 'C', .next = &d };
+    var b = Node{ .name = 'B', .next = &c };
+    var a = Node{ .name = 'A', .next = &b };
+    e.next = &c;
+    const name: u8 = if (cycleEntry(&a)) |node| node.name else '-';
+    std.debug.print("{c}\n", .{name});
+}
+```
+
+链在检测期间保持不变。快指针能走完两步时，慢指针一定还能走一步。确认环存在后，两条寻找入口的路径都不会再遇到空后继，这才允许用 `.?` 取出指针。
+
+### Java
+
+```java
+public class Main {
+    static class Node {
+        char name;
+        Node next;
+        Node(char name) { this.name = name; }
+    }
+
+    static Node cycleEntry(Node head) {
+        Node slow = head, fast = head;
+        while (fast != null && fast.next != null) {
+            fast = fast.next.next;
+            slow = slow.next;
+            if (slow == fast) {
+                Node seeker = head;
+                while (seeker != slow) {
+                    seeker = seeker.next;
+                    slow = slow.next;
+                }
+                return seeker;
+            }
+        }
+        return null;
+    }
+
+    public static void main(String[] args) {
+        Node a = new Node('A'), b = new Node('B'), c = new Node('C');
+        Node d = new Node('D'), e = new Node('E');
+        a.next = b; b.next = c; c.next = d; d.next = e; e.next = c;
+        Node entry = cycleEntry(a);
+        System.out.println(entry == null ? '-' : entry.name);
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+class Node(val name: Char, var next: Node? = null)
+
+fun cycleEntry(head: Node?): Node? {
+    val start = head ?: return null
+    var slow = start
+    var fast = start
+    do {
+        fast = fast.next?.next ?: return null
+        slow = slow.next ?: return null
+    } while (slow !== fast)
+    var seeker = start
+    while (seeker !== slow) {
+        seeker = seeker.next ?: return null
+        slow = slow.next ?: return null
+    }
+    return seeker
+}
+
+fun main() {
+    val e = Node('E')
+    val c = Node('C', Node('D', e))
+    val a = Node('A', Node('B', c))
+    e.next = c
+    println(cycleEntry(a)?.name ?: '-')
+}
+```
+
+Kotlin 用 `!==` 判断两根指针是否指向不同对象。即使节点类以后改成按名字实现 `equals`，这个判断也不会把两个同名节点误当成相遇。
 
 ## 易错边界
 
@@ -129,6 +302,12 @@ Python 用 `is` 比较身份，不用可能重载的 `==`。C++ 的 `Node*` 比�
 ## 开放题
 
 怎样判断一条单链表是否有环，并在有环时找出入口节点，时间和空间开销各是多少？
+
+## 面试追问
+
+**已知两根指针在环里相遇，怎样用常数额外空间算出环长？** 固定相遇点，另一根指针先走一步，计数从 1 开始。只要还没回到相遇点就继续走并计数。以 `C → D → E → C` 为例，从 D 出发经过 E、C、D，恰好走了 3 步。若节点指向自身，走一步就返回，环长为 1。
+
+**把快指针改为每轮走三步，慢指针仍走一步，相遇后还能照搬重置法找入口吗？** 不能保证。例子 `A → B → C → B` 的入口是 B。第一轮慢指针走到 B，快指针走三步也到 B。重置一根到 A 后，同速前进得到 `(B,C)`、`(C,B)`，之后反复交替。快慢距离差从每轮 1 步变成 2 步，只能推出相遇时慢指针所走步数的两倍是环长的整数倍。
 
 ## 参考资料
 

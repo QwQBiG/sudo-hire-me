@@ -36,7 +36,7 @@ prerequisites: ["array-linked-list", "complexity"]
 | --- | --- | --- |
 | `a[mid] < target` | `mid` 及其左侧都太小 | `left = mid + 1` |
 | `a[mid] > target` | `mid` 及其右侧都太大 | `right = mid - 1` |
-| `a[mid] === target` | 当前下标就是一个答案 | 返回 `mid` |
+| `a[mid] == target` | 当前下标就是一个答案 | 返回 `mid` |
 
 只要 `left <= right`，区间里就还有候选位置。`left > right` 表示区间已经空了，目标不存在。
 
@@ -59,6 +59,192 @@ prerequisites: ["array-linked-list", "complexity"]
 初始区间覆盖整个数组，约定成立。每次根据有序性排除不可能的那一侧，约定继续成立。当区间为空时，原数组中也就不存在目标。
 
 同时，每轮未命中都会排除 `mid`，候选元素数量严格减少。因此这个过程不会永远停在同一个区间。
+
+## 多语言示例
+
+先在 `[2, 5, 8, 12, 16, 23, 38]` 里查 `16` 和 `15`，最后在空数组里查 `16`。三行输出依次是 `4`、`-1`、`-1`。第一行是下标，后两行都是未命中，但空数组连一次比较都不需要。
+
+各版本假设数组按非递减顺序排列，长度能用所选的有符号下标类型表示。试着把目标换成 `2`，看看最后只剩下标 `0` 时，循环还会不会执行。
+
+### C
+
+```c
+#include <stdio.h>
+
+int search(const int a[], int n, int target) {
+    int left = 0, right = n - 1;
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+        if (a[mid] == target) return mid;
+        if (a[mid] < target) left = mid + 1;
+        else right = mid - 1;
+    }
+    return -1;
+}
+
+int main(void) {
+    const int a[] = {2, 5, 8, 12, 16, 23, 38};
+    int n = (int)(sizeof a / sizeof a[0]);
+    printf("%d\n", search(a, n, 16));
+    printf("%d\n", search(a, n, 15));
+    printf("%d\n", search(NULL, 0, 16));
+    return 0;
+}
+```
+
+传入 `NULL` 时长度为零，循环不会解引用指针。若用无符号数算 `0 - 1`，结果会绕回该类型的最大值，闭区间就不能按预期判空。
+
+### C++
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int search(const std::vector<int>& a, int target) {
+    int left = 0, right = static_cast<int>(a.size()) - 1;
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+        if (a[mid] == target) return mid;
+        if (a[mid] < target) left = mid + 1;
+        else right = mid - 1;
+    }
+    return -1;
+}
+
+int main() {
+    const std::vector<int> a{2, 5, 8, 12, 16, 23, 38};
+    std::cout << search(a, 16) << '\n' << search(a, 15) << '\n'
+              << search({}, 16) << '\n';
+}
+```
+
+先把可表示的长度转成 `int`，再减一。用常量引用传入数组，避免一次查找先复制整个容器。
+
+### Python 3
+
+```python
+def search(a, target):
+    left, right = 0, len(a) - 1
+    while left <= right:
+        mid = left + (right - left) // 2
+        if a[mid] == target:
+            return mid
+        if a[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1
+
+
+a = [2, 5, 8, 12, 16, 23, 38]
+print(search(a, 16))
+print(search(a, 15))
+print(search([], 16))
+```
+
+`//` 向下取整。查找后先检查返回值，再用它取元素，否则在非空列表上 `a[-1]` 会悄悄取出最后一项。
+
+### Rust
+
+```rust
+fn search(a: &[i32], target: i32) -> isize {
+    let (mut left, mut right) = (0, a.len() as isize - 1);
+    while left <= right {
+        let mid = left + (right - left) / 2;
+        let value = a[mid as usize];
+        if value == target { return mid; }
+        if value < target { left = mid + 1; }
+        else { right = mid - 1; }
+    }
+    -1
+}
+
+fn main() {
+    let a = [2, 5, 8, 12, 16, 23, 38];
+    println!("{}", search(&a, 16));
+    println!("{}", search(&a, 15));
+    println!("{}", search(&[], 16));
+}
+```
+
+边界可以为负，因此用 `isize`。只有进入循环后，才能确定 `mid` 落在数组里并把它转成 `usize`。实际接口也常用 `Option<usize>` 区分找到和缺失。
+
+### Zig
+
+```zig
+const std = @import("std");
+
+fn search(a: []const i32, target: i32) isize {
+    var left: isize = 0;
+    var right = @as(isize, @intCast(a.len)) - 1;
+    while (left <= right) {
+        const mid = left + @divTrunc(right - left, 2);
+        const value = a[@intCast(mid)];
+        if (value == target) return mid;
+        if (value < target) left = mid + 1 else right = mid - 1;
+    }
+    return -1;
+}
+
+pub fn main() void {
+    const a = [_]i32{ 2, 5, 8, 12, 16, 23, 38 };
+    std.debug.print("{d}\n{d}\n{d}\n", .{
+        search(&a, 16), search(&a, 15), search(&.{}, 16),
+    });
+}
+```
+
+进入循环时 `right - left` 非负，所以 `@divTrunc` 向零取整与这里的向下取整一致。`std.debug.print` 将结果写到标准错误流。
+
+### Java
+
+```java
+public class Main {
+    static int search(int[] a, int target) {
+        int left = 0, right = a.length - 1;
+        while (left <= right) {
+            int mid = left + (right - left) / 2;
+            if (a[mid] == target) return mid;
+            if (a[mid] < target) left = mid + 1;
+            else right = mid - 1;
+        }
+        return -1;
+    }
+
+    public static void main(String[] args) {
+        int[] a = {2, 5, 8, 12, 16, 23, 38};
+        System.out.println(search(a, 16));
+        System.out.println(search(a, 15));
+        System.out.println(search(new int[0], 16));
+    }
+}
+```
+
+写成 `(left + right) / 2` 时两个较大的下标相加可能溢出。用差值的一半加回 `left`，结果不会大于 `right`。
+
+### Kotlin
+
+```kotlin
+fun search(a: IntArray, target: Int): Int {
+    var left = 0
+    var right = a.lastIndex
+    while (left <= right) {
+        val mid = left + (right - left) / 2
+        if (a[mid] == target) return mid
+        if (a[mid] < target) left = mid + 1 else right = mid - 1
+    }
+    return -1
+}
+
+fun main() {
+    val a = intArrayOf(2, 5, 8, 12, 16, 23, 38)
+    println(search(a, 16))
+    println(search(a, 15))
+    println(search(intArrayOf(), 16))
+}
+```
+
+`lastIndex` 等于 `size - 1`。空数组的 `lastIndex` 是 `-1`，所以第一次判断 `0 <= -1` 就退出。
 
 ## 实验代码
 

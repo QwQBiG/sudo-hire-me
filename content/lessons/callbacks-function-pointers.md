@@ -177,9 +177,9 @@ Rust 的 `Fn(i32) -> bool` 是对可调用能力的约束。不同闭包可能�
 const std = @import("std");
 fn isEven(x: i32) bool { return @mod(x, 2) == 0; }
 fn overThree(x: i32) bool { return x > 3; }
-fn countIf(items: []const i32, test: *const fn (i32) bool) usize {
+fn countIf(items: []const i32, predicate: *const fn (i32) bool) usize {
     var count: usize = 0;
-    for (items) |x| { if (test(x)) { count += 1; } }
+    for (items) |x| { if (predicate(x)) { count += 1; } }
     return count;
 }
 pub fn main() void {

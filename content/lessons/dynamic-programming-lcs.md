@@ -52,7 +52,42 @@ LCS 是保持相对顺序、但不要求连续的最长公共子序列。令 `dp
 
 ## 多语言示例
 
-两段程序都对 `ABC` 与 `ACB` 填表；平局优先向上，输出长度 `2` 与一个答案 `AB`。输入长度为 `m,n`，完整表含边界行列。
+输入 `ABC` 与 `ACB`。字符相同就走向左上角，字符不同时若上、左两格长度相同就优先向上。预期输出 `2 AB`。表的尺寸为 `(m+1) × (n+1)`，边界行和边界列都表示空前缀。
+
+本例只用 ASCII 字符。它们在 UTF-8 中各占 1 字节，在 UTF-16 中各占 1 个码元（2 字节）。比较一般文本时，先约定比较字节、码点还是用户感知的字符，再把字符串切分成相应单位。
+
+### C
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    const char x[] = "ABC", y[] = "ACB";
+    enum { M = sizeof x - 1, N = sizeof y - 1 };
+    int dp[M + 1][N + 1] = {0};
+    for (int i = 1; i <= M; ++i) {
+        for (int j = 1; j <= N; ++j) {
+            int up = dp[i - 1][j], left = dp[i][j - 1];
+            if (x[i - 1] == y[j - 1]) dp[i][j] = dp[i - 1][j - 1] + 1;
+            else dp[i][j] = up >= left ? up : left;
+        }
+    }
+    char answer[M + 1] = {0};
+    int i = M, j = N, k = dp[M][N];
+    while (i > 0 && j > 0) {
+        if (x[i - 1] == y[j - 1]) {
+            answer[--k] = x[i - 1];
+            --i;
+            --j;
+        } else if (dp[i - 1][j] >= dp[i][j - 1]) --i;
+        else --j;
+    }
+    printf("%d %s\n", dp[M][N], answer);
+    return 0;
+}
+```
+
+`sizeof x - 1` 排除了结尾的零字节。`k` 初始为答案长度，从后向前填，最后保留字符串终止符。
 
 ### C++
 
@@ -114,7 +149,145 @@ while i > 0 and j > 0:
 print(dp[m][n], ''.join(reversed(answer)))  # 2 AB
 ```
 
-上述复杂度按字符比较视为 `O(1)` 的常见算法模型分析；实际语言里的 Unicode 字符表示与分割规则须随题意确定。空串也能直接得到长度 0 和空答案。
+回溯先得到 B，再得到 A。用 `reversed` 读出相反顺序即可。任一输入为空串时循环不会执行，答案长度为 0。
+
+### Rust
+
+```rust
+fn main() {
+    let (x, y) = (b"ABC", b"ACB");
+    let (m, n) = (x.len(), y.len());
+    let mut dp = vec![vec![0_usize; n + 1]; m + 1];
+    for i in 1..=m {
+        for j in 1..=n {
+            dp[i][j] = if x[i - 1] == y[j - 1] {
+                dp[i - 1][j - 1] + 1
+            } else {
+                dp[i - 1][j].max(dp[i][j - 1])
+            };
+        }
+    }
+    let (mut i, mut j) = (m, n);
+    let mut answer = Vec::new();
+    while i > 0 && j > 0 {
+        if x[i - 1] == y[j - 1] {
+            answer.push(char::from(x[i - 1]));
+            i -= 1;
+            j -= 1;
+        } else if dp[i - 1][j] >= dp[i][j - 1] {
+            i -= 1;
+        } else {
+            j -= 1;
+        }
+    }
+    println!("{} {}", dp[m][n], answer.iter().rev().collect::<String>());
+}
+```
+
+这里使用字节串以便按下标访问。若要按 Unicode 标量值比较，先把两段文本分别转成字符数组，如 `let x: Vec<char> = "你好".chars().collect();`。回溯时用 `answer.push(x[i - 1]);` 收集字符。一个用户看到的字符可能由多个标量值组成。
+
+### Zig
+
+```zig
+const std = @import("std");
+
+pub fn main() void {
+    const x = "ABC";
+    const y = "ACB";
+    var dp = [_][y.len + 1]usize{[_]usize{0} ** (y.len + 1)} ** (x.len + 1);
+    for (x, 1..) |a, i| {
+        for (y, 1..) |b, j| {
+            dp[i][j] = if (a == b) dp[i - 1][j - 1] + 1
+                else @max(dp[i - 1][j], dp[i][j - 1]);
+        }
+    }
+    var i: usize = x.len;
+    var j: usize = y.len;
+    const len = dp[i][j];
+    var answer: [x.len]u8 = undefined;
+    var k = len;
+    while (i > 0 and j > 0) {
+        if (x[i - 1] == y[j - 1]) {
+            k -= 1;
+            answer[k] = x[i - 1];
+            i -= 1;
+            j -= 1;
+        } else if (dp[i - 1][j] >= dp[i][j - 1]) {
+            i -= 1;
+        } else {
+            j -= 1;
+        }
+    }
+    std.debug.print("{d} {s}\n", .{ len, answer[0..len] });
+}
+```
+
+`for (x, 1..)` 从第一个字节开始遍历，配对的计数从 1 起，正好对应前缀长度。只输出回溯填好的切片。
+
+### Java
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        String x = "ABC", y = "ACB";
+        int m = x.length(), n = y.length();
+        int[][] dp = new int[m + 1][n + 1];
+        for (int i = 1; i <= m; ++i) {
+            for (int j = 1; j <= n; ++j) {
+                dp[i][j] = x.charAt(i - 1) == y.charAt(j - 1)
+                    ? dp[i - 1][j - 1] + 1
+                    : Math.max(dp[i - 1][j], dp[i][j - 1]);
+            }
+        }
+        StringBuilder answer = new StringBuilder();
+        int i = m, j = n;
+        while (i > 0 && j > 0) {
+            if (x.charAt(i - 1) == y.charAt(j - 1)) {
+                answer.append(x.charAt(i - 1));
+                --i;
+                --j;
+            } else if (dp[i - 1][j] >= dp[i][j - 1]) --i;
+            else --j;
+        }
+        System.out.println(dp[m][n] + " " + answer.reverse());
+    }
+}
+```
+
+`charAt` 取得指定下标的 UTF-16 码元。前缀长 i 时，最后一个码元的下标为 `i-1`。
+
+### Kotlin
+
+```kotlin
+fun main() {
+    val x = "ABC"
+    val y = "ACB"
+    val dp = Array(x.length + 1) { IntArray(y.length + 1) }
+    for (i in 1..x.length) {
+        for (j in 1..y.length) {
+            dp[i][j] = if (x[i - 1] == y[j - 1]) dp[i - 1][j - 1] + 1
+                else maxOf(dp[i - 1][j], dp[i][j - 1])
+        }
+    }
+    val answer = StringBuilder()
+    var i = x.length
+    var j = y.length
+    while (i > 0 && j > 0) {
+        when {
+            x[i - 1] == y[j - 1] -> {
+                answer.append(x[i - 1])
+                i--
+                j--
+            }
+            dp[i - 1][j] >= dp[i][j - 1] -> i--
+            else -> j--
+        }
+    }
+    println(dp[x.length][y.length].toString() + " " + answer.reverse())
+}
+```
+
+`when` 的第二个分支使用 `>=`，因此平局时减少 i，沿表格向上走。
 
 ## 选择题
 
@@ -130,6 +303,12 @@ print(dp[m][n], ''.join(reversed(answer)))  # 2 AB
 ## 开放题
 
 什么是两个字符串的最长公共子序列，怎样求出它的长度，若还要输出一个具体序列该保留哪些信息？
+
+## 面试追问
+
+**求 `ABC` 与 `ACB` 的最长公共子序列，回溯时平局优先向左会改变结果吗？** 长度仍是 2。右下角比较 C 和 B，上、左都为 2。向左走到前缀 `ABC` 和 `AC`，末尾的 C 可以配对，接着还能配对 A，得到 `AC`。优先向上则得到 `AB`。
+
+**把最长公共子序列改为最长公共子串，字符不相等时还取上、左两格的最大值吗？** 子串要求连续，可以把每格改为“恰好在这两个位置结束的公共后缀长度”。末尾不同就清零，末尾相同才用左上角加 1。答案要取整张表的最大值。例如 `ABC` 与 `ABX` 的最长公共子串是 `AB`，长度 2，但右下角为 0。
 
 ## 参考资料
 

@@ -50,7 +50,43 @@ prerequisites: ["dynamic-programming-intro", "array-linked-list"]
 
 ## 多语言示例
 
-两段程序都填二维表并按“平局不选”回溯，输入 A(2,3)、B(3,4)、C(4,5)、容量 5，预期输出最大价值 `7` 与选择 `A B`。重量均为正、价值非负、容量为非负整数。
+用 A(2,3)、B(3,4)、C(4,5) 和容量 5 填二维表，回溯时平局不选当前物品。预期先输出最大价值 `7`，再按输入顺序输出 `A B`，空格与换行均为分隔符。本例重量均为正、价值非负、容量为非负整数，价值之和能用各版整数类型表示。
+
+### C
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    enum { N = 3, W = 5 };
+    const int weight[N] = {2, 3, 4}, value[N] = {3, 4, 5};
+    int dp[N + 1][W + 1] = {0}, chosen[N] = {0};
+    for (int i = 1; i <= N; ++i) {
+        int wt = weight[i - 1];
+        for (int w = 0; w <= W; ++w) {
+            int best = dp[i - 1][w];
+            if (w >= wt) {
+                int take = value[i - 1] + dp[i - 1][w - wt];
+                if (take > best) best = take;
+            }
+            dp[i][w] = best;
+        }
+    }
+    int w = W;
+    for (int i = N; i > 0; --i) {
+        if (dp[i][w] == dp[i - 1][w]) continue;
+        chosen[i - 1] = 1;
+        w -= weight[i - 1];
+    }
+    printf("%d", dp[N][W]);
+    for (int i = 0; i < N; ++i)
+        if (chosen[i]) printf(" %c", "ABC"[i]);
+    putchar('\n');
+    return 0;
+}
+```
+
+第 i 行允许使用前 i 件物品，所以对应数组下标 `i-1`。回溯时标记下标，最后正向打印。
 
 ### C++
 
@@ -110,7 +146,133 @@ chosen.reverse()
 print(dp[-1][capacity], *chosen)  # 7 A B
 ```
 
-固定宽度整数语言还需确认价值之和不会溢出。若题目允许零重量且正价值，`dp[i][0]=0` 不再正确；本课输入明确规定重量为正。
+用列表推导式分别创建各行。写成 `[[0] * (capacity + 1)] * 4` 会让四行共享同一个列表，更新当前行时会改坏上一行。
+
+### Rust
+
+```rust
+fn main() {
+    let items = [('A', 2_usize, 3), ('B', 3, 4), ('C', 4, 5)];
+    let capacity = 5;
+    let mut dp = vec![vec![0; capacity + 1]; items.len() + 1];
+    for (k, &(_, wt, value)) in items.iter().enumerate() {
+        for w in 0..=capacity {
+            let skip = dp[k][w];
+            dp[k + 1][w] = if w < wt { skip }
+                else { skip.max(value + dp[k][w - wt]) };
+        }
+    }
+    let mut w = capacity;
+    let mut chosen = Vec::new();
+    for k in (0..items.len()).rev() {
+        if dp[k + 1][w] != dp[k][w] {
+            chosen.push(items[k].0);
+            w -= items[k].1;
+        }
+    }
+    print!("{}", dp[items.len()][capacity]);
+    for name in chosen.iter().rev() { print!(" {}", name); }
+    println!();
+}
+```
+
+`k` 是物品的零基下标，填表时读第 k 行、写第 k+1 行。
+
+### Zig
+
+```zig
+const std = @import("std");
+
+pub fn main() void {
+    const wt = [_]usize{ 2, 3, 4 };
+    const value = [_]u32{ 3, 4, 5 };
+    const cap = 5;
+    var dp = [_][cap + 1]u32{[_]u32{0} ** (cap + 1)} ** (wt.len + 1);
+    for (wt, value, 0..) |weight, v, k| {
+        for (0..cap + 1) |w| {
+            const skip = dp[k][w];
+            dp[k + 1][w] = if (w < weight) skip
+                else @max(skip, v + dp[k][w - weight]);
+        }
+    }
+    var chosen = [_]bool{false} ** wt.len;
+    var w: usize = cap;
+    var i: usize = wt.len;
+    while (i > 0) : (i -= 1) {
+        if (dp[i][w] == dp[i - 1][w]) continue;
+        chosen[i - 1] = true;
+        w -= wt[i - 1];
+    }
+    std.debug.print("{d}", .{dp[wt.len][cap]});
+    for (chosen, "ABC") |take, name| {
+        if (take) std.debug.print(" {c}", .{name});
+    }
+    std.debug.print("\n", .{});
+}
+```
+
+表的尺寸在编译期已知。先判断容量能否容纳当前物品，再计算无符号下标 `w - weight`。
+
+### Java
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        int[] wt = {2, 3, 4}, value = {3, 4, 5};
+        int cap = 5, n = wt.length;
+        int[][] dp = new int[n + 1][cap + 1];
+        for (int k = 0; k < n; k++) {
+            for (int w = 0; w <= cap; w++) {
+                int skip = dp[k][w];
+                dp[k + 1][w] = w < wt[k] ? skip
+                    : Math.max(skip, value[k] + dp[k][w - wt[k]]);
+            }
+        }
+        boolean[] chosen = new boolean[n];
+        int w = cap;
+        for (int k = n - 1; k >= 0; k--) {
+            if (dp[k + 1][w] == dp[k][w]) continue;
+            chosen[k] = true;
+            w -= wt[k];
+        }
+        System.out.print(dp[n][cap]);
+        for (int k = 0; k < n; k++)
+            if (chosen[k]) System.out.print(" " + "ABC".charAt(k));
+        System.out.println();
+    }
+}
+```
+
+`int` 数组的默认值是 0，与“不选任何物品”的初始价值相符。
+
+### Kotlin
+
+```kotlin
+fun main() {
+    val wt = intArrayOf(2, 3, 4)
+    val value = intArrayOf(3, 4, 5)
+    val cap = 5
+    val dp = Array(wt.size + 1) { IntArray(cap + 1) }
+    for (k in wt.indices) {
+        for (w in 0..cap) {
+            val skip = dp[k][w]
+            dp[k + 1][w] = if (w < wt[k]) skip
+                else maxOf(skip, value[k] + dp[k][w - wt[k]])
+        }
+    }
+    val chosen = mutableListOf<Char>()
+    var w = cap
+    for (k in wt.indices.reversed()) {
+        if (dp[k + 1][w] == dp[k][w]) continue
+        chosen.add("ABC"[k])
+        w -= wt[k]
+    }
+    println(dp[wt.size][cap])
+    println(chosen.asReversed().joinToString(" "))
+}
+```
+
+回溯时按 B、A 的顺序找到物品，`asReversed()` 让输出按 A、B 排列。
 
 ## 选择题
 
@@ -126,6 +288,12 @@ print(dp[-1][capacity], *chosen)  # 7 A B
 ## 开放题
 
 背包容量有限，每件物品最多选一次，怎样求出可装入的最大总价值，压缩存储空间时要注意什么？
+
+## 面试追问
+
+**0/1 背包只剩一件重 2、价值 3 的物品，容量 3。如果必须恰好装满，能沿用初始全 0 的表吗？** 不能。恰好装满时，容量 0 的初值是 0，其余容量都不可达。选这件物品后只能恰好装到重量 2，容量 3 仍不可达。若用全 0 初始化，就会把原本不可达的重量 1 当作价值 0 的合法方案，误算出 3。
+
+**0/1 背包允许零重量物品时，容量 0 一定只能得到 0 价值吗？** 若有一件重 0、值 5 的物品，即使容量为 0 也能拿它一次。二维表仍可从第 0 行全 0 开始，但每一行都要计算第 0 列。转移读取上一行，同一件零重量物品也只使用一次。
 
 ## 参考资料
 

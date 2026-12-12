@@ -96,6 +96,254 @@ peek 只观察，不删除。刚到的 D 会成为栈下次移除的对象，但
 
 两个容器的容量均限制为 6，空时不能移除，任一容器满时不能再同时加入。限制用于清晰展示边界，不代表所有栈或队列天然固定容量。两边可独立移除，因此不能仅凭“加入过相同元素”就假设当前长度与内容仍相同。
 
+## 多语言示例
+
+先加入 A、B、C，各取一次，再加入 D，最后依次取空。两行分别记录栈和队列的**完整移除顺序**。
+
+```text
+stack: C D B A
+queue: A B C D
+```
+
+想验证交错操作的影响，可以把加入 D 提前到第一次移除之前。此时栈会先取 D，队列仍先取 A。C 和 Zig 示例特意使用容量为 3 的循环队列，原操作中 D 刚好复用 A 腾出的第 0 个槽。若要提前加入 D，记得同步扩容到 4。
+
+### C
+
+```c
+#include <assert.h>
+#include <stdio.h>
+
+enum { CAP = 3 };
+typedef struct {
+    char data[CAP];
+    int head, size;
+} Queue;
+
+void enqueue(Queue *q, char x) {
+    assert(q->size < CAP);
+    q->data[(q->head + q->size) % CAP] = x;
+    ++q->size;
+}
+
+char dequeue(Queue *q) {
+    assert(q->size > 0);
+    char x = q->data[q->head];
+    q->head = (q->head + 1) % CAP;
+    --q->size;
+    return x;
+}
+
+int main(void) {
+    char stack[CAP];
+    int n = 0;
+    Queue q = {0};
+    const char input[] = "ABC";
+    for (int i = 0; i < 3; ++i) {
+        stack[n++] = input[i];
+        enqueue(&q, input[i]);
+    }
+    char first_pop = stack[--n];
+    char first_out = dequeue(&q);
+    stack[n++] = 'D';
+    enqueue(&q, 'D');
+
+    printf("stack: %c", first_pop);
+    while (n > 0) printf(" %c", stack[--n]);
+    printf("\nqueue: %c", first_out);
+    while (q.size > 0) printf(" %c", dequeue(&q));
+    putchar('\n');
+    return 0;
+}
+```
+
+### C++
+
+```cpp
+#include <iostream>
+#include <queue>
+#include <stack>
+#include <string>
+
+int main() {
+    std::stack<char> stack;
+    std::queue<char> queue;
+    for (char x : std::string("ABC")) {
+        stack.push(x);
+        queue.push(x);
+    }
+    char firstPop = stack.top();
+    stack.pop();
+    char firstOut = queue.front();
+    queue.pop();
+    stack.push('D');
+    queue.push('D');
+
+    std::cout << "stack: " << firstPop;
+    while (!stack.empty()) {
+        std::cout << ' ' << stack.top();
+        stack.pop();
+    }
+    std::cout << "\nqueue: " << firstOut;
+    while (!queue.empty()) {
+        std::cout << ' ' << queue.front();
+        queue.pop();
+    }
+    std::cout << '\n';
+}
+```
+
+C++ 标准库的 `pop()` 只移除元素。要拿到返回值，需要像上面这样先读取 `top()` 或 `front()` 再移除。
+
+### Python 3
+
+```python
+from collections import deque
+
+stack = list("ABC")
+queue = deque("ABC")
+first_pop = stack.pop()
+first_out = queue.popleft()
+stack.append("D")
+queue.append("D")
+
+print("stack:", first_pop, end="")
+while stack:
+    print(f" {stack.pop()}", end="")
+print("\nqueue:", first_out, end="")
+while queue:
+    print(f" {queue.popleft()}", end="")
+print()
+```
+
+### Rust
+
+```rust
+use std::collections::VecDeque;
+
+fn main() {
+    let mut stack = vec!['A', 'B', 'C'];
+    let mut queue = VecDeque::from(['A', 'B', 'C']);
+    let first_pop = stack.pop().expect("nonempty stack");
+    let first_out = queue.pop_front().expect("nonempty queue");
+    stack.push('D');
+    queue.push_back('D');
+
+    print!("stack: {first_pop}");
+    while let Some(x) = stack.pop() { print!(" {x}"); }
+    print!("\nqueue: {first_out}");
+    while let Some(x) = queue.pop_front() { print!(" {x}"); }
+    println!();
+}
+```
+
+### Zig
+
+```zig
+const std = @import("std");
+const cap = 3;
+
+const Queue = struct {
+    data: [cap]u8 = undefined,
+    head: usize = 0,
+    size: usize = 0,
+
+    fn enqueue(self: *Queue, x: u8) void {
+        std.debug.assert(self.size < cap);
+        self.data[(self.head + self.size) % cap] = x;
+        self.size += 1;
+    }
+
+    fn dequeue(self: *Queue) u8 {
+        std.debug.assert(self.size > 0);
+        const x = self.data[self.head];
+        self.head = (self.head + 1) % cap;
+        self.size -= 1;
+        return x;
+    }
+};
+
+pub fn main() void {
+    var stack: [cap]u8 = undefined;
+    var n: usize = 0;
+    var q = Queue{};
+    for ("ABC") |x| {
+        stack[n] = x;
+        n += 1;
+        q.enqueue(x);
+    }
+    n -= 1;
+    const first_pop = stack[n];
+    const first_out = q.dequeue();
+    stack[n] = 'D';
+    n += 1;
+    q.enqueue('D');
+
+    std.debug.print("stack: {c}", .{first_pop});
+    while (n > 0) {
+        n -= 1;
+        std.debug.print(" {c}", .{stack[n]});
+    }
+    std.debug.print("\nqueue: {c}", .{first_out});
+    while (q.size > 0) std.debug.print(" {c}", .{q.dequeue()});
+    std.debug.print("\n", .{});
+}
+```
+
+### Java
+
+```java
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+public class Main {
+    public static void main(String[] args) {
+        Deque<Character> stack = new ArrayDeque<>();
+        Deque<Character> queue = new ArrayDeque<>();
+        for (char x : "ABC".toCharArray()) {
+            stack.addLast(x);
+            queue.addLast(x);
+        }
+        char firstPop = stack.removeLast();
+        char firstOut = queue.removeFirst();
+        stack.addLast('D');
+        queue.addLast('D');
+
+        System.out.print("stack: " + firstPop);
+        while (!stack.isEmpty()) System.out.print(" " + stack.removeLast());
+        System.out.print("\nqueue: " + firstOut);
+        while (!queue.isEmpty()) System.out.print(" " + queue.removeFirst());
+        System.out.println();
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.util.ArrayDeque
+
+fun main() {
+    val stack = ArrayDeque<Char>()
+    val queue = ArrayDeque<Char>()
+    for (x in "ABC") {
+        stack.addLast(x)
+        queue.addLast(x)
+    }
+    val firstPop = stack.removeLast()
+    val firstOut = queue.removeFirst()
+    stack.addLast('D')
+    queue.addLast('D')
+
+    print("stack: $firstPop")
+    while (stack.isNotEmpty()) print(" " + stack.removeLast())
+    print("\nqueue: $firstOut")
+    while (queue.isNotEmpty()) print(" " + queue.removeFirst())
+    println()
+}
+```
+
+Java 和 Kotlin 都用双端队列。加入时都调 `addLast`，移除时比较 `removeLast` 和 `removeFirst`，就能看到同一种容器如何表达两种规则。
+
 ## 实现为什么影响复杂度
 
 数组栈通常在末尾 push、pop，不需要搬移前面的元素。如果使用动态数组，扩容可能让单次 push 变为 O(n)，采用合适增长策略时 push 可摊还为 O(1)。

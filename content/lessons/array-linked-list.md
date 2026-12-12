@@ -109,6 +109,238 @@ prerequisites: ["memory-units", "complexity"]
 
 头部插入没有普通前驱节点，因此第二次修改的是 `head = N`。尾部插入让 `N.next = null`，数组此时不需要搬移旧元素。两边最终逻辑顺序相同，数据的存储方式和维护顺序的动作不同；实验不把节点名称当成连续内存地址。
 
+## 多语言示例
+
+把 15 插在 10 和 20 之间。数组有 4 个槽位，只有前 `n = 3` 个有效，插入位置是下标 1。单链表已知前驱 `head`。两段插入逻辑之后都从头打印，预期输出如下。
+
+```text
+array: 10 15 20 30
+list: 10 15 20 30
+```
+
+数组先把 30、20 各右移一格，最后填入 15。若改成通用插入函数，写入前要确认 `0 ≤ pos ≤ n` 且 `n < 容量`。链表中打印整个结果要走一遍所有节点，这部分耗时不计入已知前驱时的插入成本。
+
+### C
+
+```c
+#include <stdio.h>
+
+typedef struct Node {
+    int value;
+    struct Node *next;
+} Node;
+
+int main(void) {
+    int a[4] = {10, 20, 30};
+    int n = 3, pos = 1;
+    for (int i = n; i > pos; --i) a[i] = a[i - 1];
+    a[pos] = 15;
+    ++n;
+
+    Node last = {30, NULL}, middle = {20, &last}, head = {10, &middle};
+    Node added = {15, head.next};
+    head.next = &added;
+
+    printf("array:");
+    for (int i = 0; i < n; ++i) printf(" %d", a[i]);
+    printf("\nlist:");
+    for (Node *p = &head; p != NULL; p = p->next) printf(" %d", p->value);
+    putchar('\n');
+    return 0;
+}
+```
+
+### C++
+
+```cpp
+#include <iostream>
+
+struct Node {
+    int value;
+    Node* next;
+};
+
+int main() {
+    int a[4] = {10, 20, 30};
+    int n = 3, pos = 1;
+    for (int i = n; i > pos; --i) a[i] = a[i - 1];
+    a[pos] = 15;
+    ++n;
+
+    Node last{30, nullptr}, middle{20, &last}, head{10, &middle};
+    Node added{15, head.next};
+    head.next = &added;
+
+    std::cout << "array:";
+    for (int i = 0; i < n; ++i) std::cout << ' ' << a[i];
+    std::cout << "\nlist:";
+    for (Node* p = &head; p; p = p->next) std::cout << ' ' << p->value;
+    std::cout << '\n';
+}
+```
+
+### Python 3
+
+```python
+class Node:
+    def __init__(self, value, next_node=None):
+        self.value = value
+        self.next = next_node
+
+a = [10, 20, 30, None]
+n, pos = 3, 1
+for i in range(n, pos, -1):
+    a[i] = a[i - 1]
+a[pos] = 15
+n += 1
+
+head = Node(10, Node(20, Node(30)))
+added = Node(15, head.next)
+head.next = added
+
+print("array:", *a[:n])
+print("list:", end="")
+p = head
+while p is not None:
+    print(f" {p.value}", end="")
+    p = p.next
+print()
+```
+
+### Rust
+
+```rust
+struct Node {
+    value: i32,
+    next: Option<Box<Node>>,
+}
+
+fn main() {
+    let mut a = [10, 20, 30, 0];
+    let mut n = 3;
+    let pos = 1;
+    for i in (pos..n).rev() {
+        a[i + 1] = a[i];
+    }
+    a[pos] = 15;
+    n += 1;
+
+    let last = Node { value: 30, next: None };
+    let middle = Node { value: 20, next: Some(Box::new(last)) };
+    let mut head = Node { value: 10, next: Some(Box::new(middle)) };
+    let added = Node { value: 15, next: head.next.take() };
+    head.next = Some(Box::new(added));
+
+    print!("array:");
+    for x in &a[..n] { print!(" {x}"); }
+    print!("\nlist:");
+    let mut current = Some(&head);
+    while let Some(node) = current {
+        print!(" {}", node.value);
+        current = node.next.as_deref();
+    }
+    println!();
+}
+```
+
+`head.next.take()` 取走旧后继并在原位置留下 `None`，旧链的所有权随即转给新节点。接回新节点后，仍然只有一条链持有 20 和 30。
+
+### Zig
+
+```zig
+const std = @import("std");
+const Node = struct { value: i32, next: ?*Node = null };
+
+pub fn main() void {
+    var a = [_]i32{ 10, 20, 30, 0 };
+    var n: usize = 3;
+    const pos = 1;
+    var i = n;
+    while (i > pos) : (i -= 1) a[i] = a[i - 1];
+    a[pos] = 15;
+    n += 1;
+
+    var last = Node{ .value = 30 };
+    var middle = Node{ .value = 20, .next = &last };
+    var head = Node{ .value = 10, .next = &middle };
+    var added = Node{ .value = 15, .next = head.next };
+    head.next = &added;
+
+    std.debug.print("array:", .{});
+    for (a[0..n]) |x| std.debug.print(" {d}", .{x});
+    std.debug.print("\nlist:", .{});
+    var current: ?*Node = &head;
+    while (current) |node| {
+        std.debug.print(" {d}", .{node.value});
+        current = node.next;
+    }
+    std.debug.print("\n", .{});
+}
+```
+
+### Java
+
+```java
+public class Main {
+    static class Node {
+        final int value;
+        Node next;
+
+        Node(int value, Node next) {
+            this.value = value;
+            this.next = next;
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] a = {10, 20, 30, 0};
+        int n = 3, pos = 1;
+        for (int i = n; i > pos; i--) a[i] = a[i - 1];
+        a[pos] = 15;
+        n++;
+
+        Node head = new Node(10, new Node(20, new Node(30, null)));
+        Node added = new Node(15, head.next);
+        head.next = added;
+
+        System.out.print("array:");
+        for (int i = 0; i < n; i++) System.out.print(" " + a[i]);
+        System.out.print("\nlist:");
+        for (Node p = head; p != null; p = p.next) System.out.print(" " + p.value);
+        System.out.println();
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+class Node(val value: Int, var next: Node? = null)
+
+fun main() {
+    val a = intArrayOf(10, 20, 30, 0)
+    var n = 3
+    val pos = 1
+    for (i in n downTo pos + 1) a[i] = a[i - 1]
+    a[pos] = 15
+    n++
+
+    val head = Node(10, Node(20, Node(30)))
+    val added = Node(15, head.next)
+    head.next = added
+
+    print("array:")
+    for (i in 0 until n) print(" " + a[i])
+    print("\nlist:")
+    var p: Node? = head
+    while (p != null) {
+        print(" " + p.value)
+        p = p.next
+    }
+    println()
+}
+```
+
 ## 扩容与删除还要注意什么
 
 动态数组（Dynamic Array）可在容量不足时申请更大空间并搬移元素。采用合适的几何增长策略时，末尾追加可获得摊还 O(1) 成本，但触发扩容的单次追加仍可能是 O(n)。[Open Data Structures：数组结构](https://opendatastructures.org/newhtml/ods/latex/arrays.html)

@@ -88,6 +88,218 @@ function insertionSort(items) {
 
 归并排序先把问题拆成较小子数组，再线性合并；“相等先取左侧”是稳定性的关键。如果合并时相等键先取右侧，可能打破原顺序。经典数组合并需要额外数组；不能把“递归深度 O(log n)”误当成总辅助空间。快速排序的划分若长期极不均衡，时间可能退化到 O(n²)；不同主元选择与实现会改变平均、最坏以及栈深分析。[MIT OpenCourseWare：Insertion Sort, Merge Sort](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-3-insertion-sort-merge-sort/)
 
+## 多语言示例
+
+把每条记录写成 `(键, 标签)`，标签用来辨认原始记录。下面都直接修改输入序列，预期输出 `1 2a 2b 3`。把循环里的严格大于改成大于等于，再用相同输入运行，就会得到 `1 2b 2a 3`。两次数字都排好了，只有第一次保留了同分者的顺序。
+
+排序核心只用固定数量的临时变量。为显示结果而拼接的字符串单独算作输出开销。
+
+### C
+
+```c
+#include <stdio.h>
+
+typedef struct {
+    int key;
+    const char *label;
+} Item;
+
+void insertion_sort(Item a[], size_t n) {
+    for (size_t i = 1; i < n; ++i) {
+        Item current = a[i];
+        size_t j = i;
+        while (j > 0 && a[j - 1].key > current.key) {
+            a[j] = a[j - 1];
+            --j;
+        }
+        a[j] = current;
+    }
+}
+
+int main(void) {
+    Item a[] = {{2, "2a"}, {2, "2b"}, {1, "1"}, {3, "3"}};
+    size_t n = sizeof a / sizeof a[0];
+    insertion_sort(a, n);
+    for (size_t i = 0; i < n; ++i)
+        printf("%s%c", a[i].label, i + 1 == n ? '\n' : ' ');
+    return 0;
+}
+```
+
+`j` 是空位的下标。先检查 `j > 0` 再计算 `j - 1`，以免无符号下标从零回绕。
+
+### C++
+
+```cpp
+#include <iostream>
+#include <vector>
+
+struct Item {
+    int key;
+    const char* label;
+};
+
+void insertionSort(std::vector<Item>& a) {
+    for (std::size_t i = 1; i < a.size(); ++i) {
+        Item current = a[i];
+        std::size_t j = i;
+        while (j > 0 && a[j - 1].key > current.key) {
+            a[j] = a[j - 1];
+            --j;
+        }
+        a[j] = current;
+    }
+}
+
+int main() {
+    std::vector<Item> a{{2, "2a"}, {2, "2b"}, {1, "1"}, {3, "3"}};
+    insertionSort(a);
+    for (std::size_t i = 0; i < a.size(); ++i)
+        std::cout << a[i].label << (i + 1 == a.size() ? '\n' : ' ');
+}
+```
+
+`current` 保存一份值。若改为指向 `a[i]` 的引用，第一次右移就会改写这个位置，丢掉准备插入的元素。
+
+### Python 3
+
+```python
+def insertion_sort(a):
+    for i in range(1, len(a)):
+        current = a[i]
+        j = i
+        while j > 0 and a[j - 1][0] > current[0]:
+            a[j] = a[j - 1]
+            j -= 1
+        a[j] = current
+
+items = [(2, '2a'), (2, '2b'), (1, '1'), (3, '3')]
+insertion_sort(items)
+print(*(label for key, label in items))
+```
+
+比较元组的第 0 项。若直接比较整个元组，同分时还会按标签排序。试着调换输入中 2a 和 2b 的位置，稳定排序应当让 2b 先出现。
+
+### Rust
+
+```rust
+fn insertion_sort(a: &mut [(i32, &str)]) {
+    for i in 1..a.len() {
+        let current = a[i];
+        let mut j = i;
+        while j > 0 && a[j - 1].0 > current.0 {
+            a[j] = a[j - 1];
+            j -= 1;
+        }
+        a[j] = current;
+    }
+}
+
+fn main() {
+    let mut a = [(2, "2a"), (2, "2b"), (1, "1"), (3, "3")];
+    insertion_sort(&mut a);
+    println!("{}", a.map(|x| x.1).join(" "));
+}
+```
+
+本例的元组由整数和字符串切片组成，可以按值复制。排序只比较 `.0`，输出只显示 `.1`。
+
+### Zig
+
+```zig
+const std = @import("std");
+const Item = struct { key: i32, label: []const u8 };
+
+fn insertionSort(a: []Item) void {
+    var i: usize = 1;
+    while (i < a.len) : (i += 1) {
+        const current = a[i];
+        var j = i;
+        while (j > 0 and a[j - 1].key > current.key) {
+            a[j] = a[j - 1];
+            j -= 1;
+        }
+        a[j] = current;
+    }
+}
+
+pub fn main() void {
+    var a = [_]Item{
+        .{ .key = 2, .label = "2a" }, .{ .key = 2, .label = "2b" },
+        .{ .key = 1, .label = "1" }, .{ .key = 3, .label = "3" },
+    };
+    insertionSort(&a);
+    for (a, 0..) |item, i| {
+        if (i > 0) std.debug.print(" ", .{});
+        std.debug.print("{s}", .{item.label});
+    }
+    std.debug.print("\n", .{});
+}
+```
+
+外层从 1 开始并在访问前检查 `i < a.len`。空切片和单元素切片都不需要任何搬移。
+
+### Java
+
+```java
+public class Main {
+    record Item(int key, String label) {}
+
+    static void insertionSort(Item[] a) {
+        for (int i = 1; i < a.length; ++i) {
+            Item current = a[i];
+            int j = i;
+            while (j > 0 && a[j - 1].key() > current.key()) {
+                a[j] = a[j - 1];
+                --j;
+            }
+            a[j] = current;
+        }
+    }
+
+    public static void main(String[] args) {
+        Item[] a = {
+            new Item(2, "2a"), new Item(2, "2b"),
+            new Item(1, "1"), new Item(3, "3")
+        };
+        insertionSort(a);
+        for (int i = 0; i < a.length; ++i) {
+            if (i > 0) System.out.print(" ");
+            System.out.print(a[i].label());
+        }
+        System.out.println();
+    }
+}
+```
+
+可用 Java 17 及以上版本运行。数组里搬移的是记录引用，记录内部的键和标签始终一起移动。
+
+### Kotlin
+
+```kotlin
+data class Item(val key: Int, val label: String)
+
+fun insertionSort(a: Array<Item>) {
+    for (i in 1 until a.size) {
+        val current = a[i]
+        var j = i
+        while (j > 0 && a[j - 1].key > current.key) {
+            a[j] = a[j - 1]
+            --j
+        }
+        a[j] = current
+    }
+}
+
+fun main() {
+    val a = arrayOf(Item(2, "2a"), Item(2, "2b"), Item(1, "1"), Item(3, "3"))
+    insertionSort(a)
+    println(a.joinToString(" ") { it.label })
+}
+```
+
+`val a` 固定了变量所引用的数组。排序仍能改写数组里的位置，调用结束后直接读取原数组即可。
+
 ## 在实验里看什么
 
 网站同时对同一组数据运行上述插入排序与直接交换的选择排序。每按一次“下一轮”，两边各完成一次外层循环；它不是按真实运行时间同步。先用相同键数据观察第一轮后的 `2a` 与 `2b`，再切换“已经有序”和“逆序”，比较键比较次数与数据搬移、交换次数。

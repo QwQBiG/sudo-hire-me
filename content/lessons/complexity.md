@@ -46,21 +46,15 @@ prerequisites: ["memory-units"]
 
 下面把所有满足 `0 ≤ j < i < n` 的下标对各计数一次。暂不保存这些对，只增加计数器。
 
-```javascript
-function countPairs(n) {
-  let count = 0;
-  for (let i = 0; i < n; i += 1) {
-    for (let j = 0; j < i; j += 1) {
-      count += 1;
-    }
-  }
-  return count;
-}
-console.log(countPairs(4));
-console.log(countPairs(8));
+```text
+count = 0
+对每个 0 ≤ i < n 的整数 i
+    对每个 0 ≤ j < i 的整数 j
+        count += 1
+返回 count
 ```
 
-本例 n 是非负整数。把 `count += 1` 作为要精确计数的操作，输出依次为 `6`、`28`。这不代表循环条件等其他语句完全没有成本。
+本例 n 是非负整数。把 `count += 1` 作为要精确计数的操作，n 为 4 和 8 时分别返回 `6`、`28`。这不代表循环条件等其他语句完全没有成本。
 
 ### 第二步：逐轮列出 n = 4 的状态
 
@@ -94,6 +88,161 @@ console.log(countPairs(8));
 小规模时并不恰好翻 4 倍；随着 n 增大，二次主导项的比例越来越接近 4。
 
 程序只使用 `n、i、j、count` 等固定数量的数值变量，按固定宽度数值模型分析，辅助空间（Auxiliary Space）为 O(1)。如果把所有下标对存入数组，输出存储就会增长为 Θ(n²)。
+
+## 多语言示例
+
+依次令 n 为 `0、1、4、8、16`，预期输出 `0 0 6 28 120`。前两项都没有两个不同的下标可以配对。后面三项对应上表。这里按源码中的计数规则核对结果，实际机器指令可能经过编译器优化。
+
+### C
+
+```c
+#include <stdio.h>
+
+long long count_pairs(int n) {
+    long long count = 0;
+    for (int i = 0; i < n; ++i)
+        for (int j = 0; j < i; ++j)
+            ++count;
+    return count;
+}
+
+int main(void) {
+    const int cases[] = {0, 1, 4, 8, 16};
+    for (int k = 0; k < 5; ++k)
+        printf("%lld%c", count_pairs(cases[k]), k == 4 ? '\n' : ' ');
+    return 0;
+}
+```
+
+计数增长比下标快。即使单个下标用 `int` 就够，也要单独检查计数器能否容纳所有配对。
+
+### C++
+
+```cpp
+#include <iostream>
+
+long long countPairs(int n) {
+    long long count = 0;
+    for (int i = 0; i < n; ++i)
+        for (int j = 0; j < i; ++j)
+            ++count;
+    return count;
+}
+
+int main() {
+    for (int n : {0, 1, 4, 8, 16})
+        std::cout << countPairs(n) << (n == 16 ? '\n' : ' ');
+}
+```
+
+循环只保留计数器。把每对 `(i,j)` 都加入容器会让存储量也跟着配对数增长。
+
+### Python 3
+
+```python
+def count_pairs(n):
+    count = 0
+    for i in range(n):
+        for j in range(i):
+            count += 1
+    return count
+
+print(*(count_pairs(n) for n in [0, 1, 4, 8, 16]))
+```
+
+`range(i)` 从 0 开始，停在 i 之前。`range(0)` 是空序列，所以第一轮不会计数。
+
+### Rust
+
+```rust
+fn count_pairs(n: u32) -> u64 {
+    let mut count = 0;
+    for i in 0..n {
+        for _ in 0..i {
+            count += 1;
+        }
+    }
+    count
+}
+
+fn main() {
+    let counts = [0, 1, 4, 8, 16].map(count_pairs);
+    println!("{}", counts.map(|x| x.to_string()).join(" "));
+}
+```
+
+`_` 表示循环体不需要读取下标 j。每次迭代仍然对应一个合法的下标对。
+
+### Zig
+
+```zig
+const std = @import("std");
+
+fn countPairs(n: usize) u64 {
+    var count: u64 = 0;
+    for (0..n) |i| {
+        for (0..i) |_| {
+            count += 1;
+        }
+    }
+    return count;
+}
+
+pub fn main() void {
+    const cases = [_]usize{ 0, 1, 4, 8, 16 };
+    for (cases, 0..) |n, k| {
+        if (k > 0) std.debug.print(" ", .{});
+        std.debug.print("{d}", .{countPairs(n)});
+    }
+    std.debug.print("\n", .{});
+}
+```
+
+`0..i` 恰好有 i 个下标，不需要先算 `i-1`。即使 i 是无符号整数 0，也不会出现下溢。
+
+### Java
+
+```java
+public class Main {
+    static long countPairs(int n) {
+        long count = 0;
+        for (int i = 0; i < n; ++i)
+            for (int j = 0; j < i; ++j)
+                ++count;
+        return count;
+    }
+
+    public static void main(String[] args) {
+        int[] cases = {0, 1, 4, 8, 16};
+        for (int k = 0; k < cases.length; ++k) {
+            if (k > 0) System.out.print(" ");
+            System.out.print(countPairs(cases[k]));
+        }
+        System.out.println();
+    }
+}
+```
+
+改用公式核对时，可写 `(long) n * (n - 1) / 2`。先提升类型，避免乘法先按 `int` 执行再转换。
+
+### Kotlin
+
+```kotlin
+fun countPairs(n: Int): Long {
+    var count = 0L
+    for (i in 0 until n) {
+        for (j in 0 until i) count++
+    }
+    return count
+}
+
+fun main() {
+    val cases = listOf(0, 1, 4, 8, 16)
+    println(cases.joinToString(" ") { countPairs(it).toString() })
+}
+```
+
+`0 until i` 不包含 i。若改为 `0..i`，就会多统计每个元素和自身配成的 n 对。
 
 ## 增长曲线实验
 
@@ -134,6 +283,8 @@ console.log(countPairs(8));
 你会怎样分析一个算法的时间和空间复杂度，大 O 和 Θ 各说明什么？
 
 ## 面试追问
+
+**如果只要知道 n 个元素能组成多少个不同的无序下标对，还需要两层循环吗？** 可以直接算 `n(n−1)/2`。在固定宽度、结果和中间值都能表示的前提下，求个数只需 Θ(1) 时间。若要逐对输出，光写出这些下标对就需要 Θ(n²) 次操作。
 
 **一个算法是 O(n)，另一个是 O(n log n)，前者一定更快吗？** 这两个上界还不足以比较，线性函数也满足 O(n log n)。即使知道确切的操作次数分别是 `100n` 和 `n log₂ n`，在 `n = 16` 时，前者要做 1600 次，后者只要 64 次。比较实际耗时还要看每次操作的代价。
 

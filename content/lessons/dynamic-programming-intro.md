@@ -87,7 +87,36 @@ prerequisites: ["recursion", "complexity"]
 
 ## 多语言示例
 
-两段代码都按本课的计数约定，依次求 `n=0,1,2,5`，输出 `1 1 2 8`。C++ 用固定宽度整数，限制输入保证示例不会溢出；Python 3 整数可扩展精度。两者都展示完整状态表，方便对照推演。
+依次求 `n=0,1,2,5`，预期输出 `1 1 2 8`。各版都保留整张表。约定斐波那契数列从 `F₀=0, F₁=1` 开始，则 `dp[n]=Fₙ₊₁`。有符号 64 位整数最多存到 `F₉₂`，无符号 64 位整数最多存到 `F₉₃`，因此两种实现分别把 n 限制在 91 和 92 以内。
+
+### C
+
+```c
+#include <inttypes.h>
+#include <stdbool.h>
+#include <stdio.h>
+
+bool climb_ways(int n, uint64_t *answer) {
+    if (n < 0 || n > 92 || !answer) return false;
+    uint64_t dp[93] = {1, 1};
+    for (int i = 2; i <= n; ++i)
+        dp[i] = dp[i - 1] + dp[i - 2];
+    *answer = dp[n];
+    return true;
+}
+
+int main(void) {
+    const int cases[] = {0, 1, 2, 5};
+    for (int i = 0; i < 4; ++i) {
+        uint64_t count;
+        if (!climb_ways(cases[i], &count)) return 1;
+        printf("%" PRIu64 "%c", count, i == 3 ? '\n' : ' ');
+    }
+    return 0;
+}
+```
+
+这里总是预留 93 个槽位，`n=0` 时也有 `dp[1]` 的空间。若只分配 `n+1` 个槽位，写 `dp[1]` 前必须先检查 n。
 
 ### C++
 
@@ -135,7 +164,94 @@ print(climb_ways(0), climb_ways(1), climb_ways(2), climb_ways(5))
 
 Python 的 `bool` 是 `int` 的子类，这里显式拒绝布尔值作为台阶数。整数可自动扩展精度，但非常大的输入仍会增加计算和存储成本。
 
-如果改用固定宽度整数语言，需要考虑方案数增长导致的溢出。按通常“每次数值运算为常数时间”的算法模型，填表有 `n+1` 个状态，每个状态只做常数次工作，时间 `O(n)`、表空间 `O(n)`；若讨论任意大的精确整数，单次数值加法也会随着位数增加而更贵，不能把机器整数模型无限延伸。
+### Rust
+
+```rust
+fn climb_ways(n: usize) -> Option<u64> {
+    if n > 92 { return None; }
+    let mut dp = vec![1_u64; n + 1];
+    for i in 2..=n {
+        dp[i] = dp[i - 1] + dp[i - 2];
+    }
+    Some(dp[n])
+}
+
+fn main() {
+    let counts = [0, 1, 2, 5].map(|n| climb_ways(n).unwrap().to_string());
+    println!("{}", counts.join(" "));
+}
+```
+
+`usize` 排除了负数。超过上限返回 `None`，这里只对四个已知合法输入解包。
+
+### Zig
+
+```zig
+const std = @import("std");
+
+fn climbWays(n: usize) !u64 {
+    if (n > 92) return error.TooManySteps;
+    var dp: [93]u64 = undefined;
+    dp[0] = 1;
+    dp[1] = 1;
+    var i: usize = 2;
+    while (i <= n) : (i += 1) dp[i] = dp[i - 1] + dp[i - 2];
+    return dp[n];
+}
+
+pub fn main() !void {
+    std.debug.print("{d} {d} {d} {d}\n", .{
+        try climbWays(0), try climbWays(1), try climbWays(2), try climbWays(5),
+    });
+}
+```
+
+循环只读已经填好的两格，未使用的槽位无需初始化。
+
+### Java
+
+```java
+public class Main {
+    static long climbWays(int n) {
+        if (n < 0 || n > 91) throw new IllegalArgumentException();
+        long[] dp = new long[n + 1];
+        dp[0] = 1;
+        if (n >= 1) dp[1] = 1;
+        for (int i = 2; i <= n; i++) dp[i] = dp[i - 1] + dp[i - 2];
+        return dp[n];
+    }
+
+    public static void main(String[] args) {
+        System.out.printf("%d %d %d %d%n",
+            climbWays(0), climbWays(1), climbWays(2), climbWays(5));
+    }
+}
+```
+
+`long` 有符号。把无符号版本的 `92` 原样抄过来会让结果溢出。
+
+### Kotlin
+
+```kotlin
+fun climbWays(n: Int): Long {
+    require(n in 0..91)
+    val dp = LongArray(n + 1)
+    dp[0] = 1L
+    if (n >= 1) dp[1] = 1L
+    for (i in 2..n) dp[i] = dp[i - 1] + dp[i - 2]
+    return dp[n]
+}
+
+fun main() {
+    println(listOf(0, 1, 2, 5).joinToString(" ") { climbWays(it).toString() })
+}
+```
+
+`2..n` 含右端点，n 小于 2 时循环为空。
+
+## 能否只保留相邻两格
+
+按每次数值运算为常数时间的模型，填表有 `n+1` 个状态，每个状态只做常数次工作，时间 `O(n)`、表空间 `O(n)`。若讨论任意大的精确整数，单次加法也会随着位数增加而更贵。
 
 仅要求最终答案时，可用两个变量保存前两项。这里必须先算出新值再覆盖旧值，否则第二项可能拿到已经更新的第一项；若题目还要求恢复或展示每个中间方案数，则完整表更直接。
 
@@ -178,6 +294,8 @@ Python 的 `bool` 是 `int` 的子类，这里显式拒绝布尔值作为台阶�
 **每次爬 1 阶或 2 阶，计算走法数时，什么条件下能把动态规划表压缩成两个变量？**
 
 当转移只依赖前两项、且输出只需 `dp[n]` 时，可以滚动保存 `dp[i-2]` 和 `dp[i-1]`，每轮计算新值后整体前移，额外状态数量为常数。若还要输出完整状态表或回溯具体选择路径，压缩前应先确认这些信息是否仍可恢复。
+
+**爬 5 阶楼梯，每次走 1 阶或 2 阶，第 3 阶不能踩但可以跨过，共有几种走法？** 把 `dp[3]` 设为 0，表示没有合法路径停在第 3 阶。第 4 阶仍可以从第 2 阶直接跨上来。整张表是 `1, 1, 2, 0, 2, 2`，最后两种走法是 `1+1+2+1` 和 `2+2+1`。
 
 ## 参考资料
 

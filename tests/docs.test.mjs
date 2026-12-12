@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { buildDocs, parseDocument } from '../scripts/build-docs.mjs';
 import { assertPublicFiles } from '../scripts/check-boundary.mjs';
+import { exampleSection, readingBody } from '../src/domain/examples.mjs';
 
 test('all exported documents retain identities and valid headings', async () => {
   const documents = await buildDocs();
@@ -58,6 +59,34 @@ test('Markdown AST does not treat a heading inside code as a document heading', 
   assert.equal(title.trim(), '# ' + parsed.metadata.articleTitle);
   assert.throws(() => parseDocument(raw, 'other.md'), /differ/);
 });
+test('language selection preserves the intro, heading locations and the unfiltered download', async () => {
+  const filename = 'binary-search.md';
+  const raw = await readFile(new URL(`../content/lessons/${filename}`, import.meta.url), 'utf8');
+  const { content, metadata } = parseDocument(raw, filename);
+  const section = exampleSection(metadata.headings);
+  assert.deepEqual(
+    section.variants.map((h) => h.title),
+    ['C', 'C++', 'Python 3', 'Rust', 'Zig', 'Java', 'Kotlin'],
+  );
+  for (const { title, id } of section.variants) {
+    const visible = readingBody(content, section, title);
+    const { metadata: filtered } = parseDocument(
+      raw.replace(content, () => visible),
+      filename,
+    );
+    assert.equal(filtered.followUpId, metadata.followUpId);
+    assert.deepEqual(exampleSectionHeadings(filtered), [id]);
+    assert.ok(visible.includes(content.slice(0, content.indexOf('### C\n'))));
+  }
+  function exampleSectionHeadings(doc) {
+    return doc.headings.filter((h) => section.variants.some((v) => h.id === v.id)).map((h) => h.id);
+  }
+  for (const value of ['全部', 'unavailable'])
+    assert.equal(readingBody(content, section, value), content);
+  const stale = '\n' + content;
+  assert.equal(readingBody(stale, section, 'C'), stale);
+  assert.equal(exampleSection([{ title: '多语言示例', depth: 3 }]), null);
+});
 test('public whitelist accepts only documents and the reader', () => {
   assert.doesNotThrow(() =>
     assertPublicFiles(['src/components/Document.tsx', 'content/lessons/binary-representation.md']),
@@ -80,6 +109,7 @@ test('artifact whitelist rejects stale runtimes and payment files', () => {
         'index.html',
         'assets/index-safe.js',
         'assets/Document-safe.js',
+        'assets/catalog-safe.js',
         'reading/binary-representation.md',
       ],
       true,

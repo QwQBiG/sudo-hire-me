@@ -4,6 +4,15 @@ import { buildDocs } from './scripts/build-docs.mjs';
 
 export default defineConfig({
   base: '/sudo-hire-me/',
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.endsWith('/.generated/documents.json')) return 'catalog';
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     {

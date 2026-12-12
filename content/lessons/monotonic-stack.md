@@ -34,41 +34,77 @@ prerequisites: ["stack-queue", "loop-invariants"]
 
 ## 多语言示例
 
-共同输入 `[2,1,3,2,4]` 得到 `[3,3,4,4,-1]`。以下是算法函数或模块片段，输入固定为非负整数；C 的教学缓冲区限定最多 12 项，其余版本使用语言容器或调用者缓冲区。
+每个程序都跑两组非负整数，输出的是右侧第一个严格更大的**值**。第一组 `[2,1,3,2,4]` 预期输出 `3 3 4 4 -1`。第二组 `[2,2,3]` 预期输出 `3 3 -1`。
+
+先试着改错一次。若允许相等时也弹出，第二个 2 就会过早填入下标 0 的答案，第二行变成 `2 3 -1`。第一组却照样通过，因为两次出现的 2 中间隔着一个 3，第一个 2 早就出栈了。
 
 ### C
 
 ```c
-#include <stddef.h>
-void next_greater(const int *a, size_t n, int *out) {
-    size_t stack[12], top=0;
-    for(size_t i=0;i<n;i++) out[i]=-1;
-    for(size_t i=0;i<n;i++) {
-        while(top && a[stack[top-1]]<a[i]) out[stack[--top]]=a[i];
-        stack[top++]=i;
+#include <stdio.h>
+
+enum { CAPACITY = 12 };
+
+int next_greater(const int *a, size_t n, int *out) {
+    if (n > CAPACITY) return 0;
+    size_t stack[CAPACITY], top = 0;
+    for (size_t i = 0; i < n; ++i) {
+        out[i] = -1;
+        while (top > 0 && a[stack[top - 1]] < a[i]) {
+            size_t j = stack[--top];
+            out[j] = a[i];
+        }
+        stack[top++] = i;
     }
+    return 1;
+}
+
+void show(const int a[], size_t n) {
+    int out[CAPACITY];
+    if (!next_greater(a, n, out)) { puts("too many values"); return; }
+    for (size_t i = 0; i < n; ++i) printf("%d ", out[i]);
+    putchar('\n');
+}
+
+int main(void) {
+    const int a[] = {2, 1, 3, 2, 4}, b[] = {2, 2, 3};
+    show(a, sizeof a / sizeof a[0]);
+    show(b, sizeof b / sizeof b[0]);
+    return 0;
 }
 ```
 
-前提 n<=12，a/out 各有 n 个有效元素，输出不覆盖输入；缓冲区大小必须被调用者检查，不能忽略这个边界。
+栈最多容纳 12 个下标，超出时函数返回 0。调用者还要保证输入和输出各有至少 n 格且互不重叠。`top` 记录当前栈长，先减一再读才能拿到原栈顶。
 
 ### C++
 
 ```cpp
 #include <cstddef>
+#include <iostream>
 #include <vector>
+
 std::vector<int> next_greater(const std::vector<int>& a) {
-    std::vector<int> out(a.size(),-1);
+    std::vector<int> out(a.size(), -1);
     std::vector<std::size_t> stack;
-    for(std::size_t i=0;i<a.size();i++) {
-        while(!stack.empty() && a[stack.back()]<a[i]) {out[stack.back()]=a[i];stack.pop_back();}
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        while (!stack.empty() && a[stack.back()] < a[i]) {
+            out[stack.back()] = a[i];
+            stack.pop_back();
+        }
         stack.push_back(i);
     }
     return out;
 }
+
+int main() {
+    for (const auto& a : std::vector<std::vector<int>>{{2, 1, 3, 2, 4}, {2, 2, 3}}) {
+        for (int x : next_greater(a)) std::cout << x << ' ';
+        std::cout << '\n';
+    }
+}
 ```
 
-vector 的 push/pop 摊还常数时间，总操作次数线性。
+`back()` 读取栈顶下标，`pop_back()` 才把这个下标移除。必须先记下要写到哪个位置。
 
 ### Python 3
 
@@ -81,79 +117,129 @@ def next_greater(values):
             answer[stack.pop()] = value
         stack.append(i)
     return answer
-print(next_greater([2, 1, 3, 2, 4]))
+
+
+print(*next_greater([2, 1, 3, 2, 4]))
+print(*next_greater([2, 2, 3]))
 ```
 
-预期输出 `[3, 3, 4, 4, -1]`。空输入返回空列表，单元素返回 `[-1]`。网页展示相同算法轨迹，不执行 Python。
+`stack.pop()` 返回等待答案的下标。遇到第一个 3 时，第一次弹出 1，写入 `answer[1]`，第二次弹出 0，写入 `answer[0]`。
 
 ### Rust
 
 ```rust
 fn next_greater(a: &[i32]) -> Vec<i32> {
-    let mut out=vec![-1; a.len()]; let mut stack: Vec<usize>=Vec::new();
+    let mut out = vec![-1; a.len()];
+    let mut stack: Vec<usize> = Vec::new();
     for i in 0..a.len() {
-        while let Some(&j)=stack.last() {
-            if a[j]>=a[i] { break; }
-            stack.pop(); out[j]=a[i];
+        while let Some(&j) = stack.last() {
+            if a[j] >= a[i] { break; }
+            stack.pop();
+            out[j] = a[i];
         }
         stack.push(i);
     }
     out
 }
+
+fn main() {
+    for a in [&[2, 1, 3, 2, 4][..], &[2, 2, 3][..]] {
+        for x in next_greater(a) { print!("{x} "); }
+        println!();
+    }
+}
 ```
 
-保存 usize 索引，不用负数表示索引；-1 只表示答案值不存在。
+栈内存 `usize` 下标。这里写的是停止条件，相等时执行 `break`，效果与其他版本在严格小于时才弹出一致。
 
 ### Zig
 
 ```zig
+const std = @import("std");
+
 fn nextGreater(a: []const i32, out: []i32, stack: []usize) void {
     var top: usize = 0;
     for (out[0..a.len]) |*slot| slot.* = -1;
     for (a, 0..) |value, i| {
         while (top > 0 and a[stack[top - 1]] < value) {
-            top -= 1; out[stack[top]] = value;
+            top -= 1;
+            out[stack[top]] = value;
         }
-        stack[top] = i; top += 1;
+        stack[top] = i;
+        top += 1;
+    }
+}
+
+pub fn main() void {
+    const cases = [_][]const i32{ &.{ 2, 1, 3, 2, 4 }, &.{ 2, 2, 3 } };
+    var out: [5]i32 = undefined;
+    var stack: [5]usize = undefined;
+    for (cases) |a| {
+        nextGreater(a, &out, &stack);
+        for (out[0..a.len]) |x| std.debug.print("{d} ", .{x});
+        std.debug.print("\n", .{});
     }
 }
 ```
 
-Zig 0.15.2，out/stack 各至少 a.len 项且不和 a 发生冲突别名；调用者提供资源，不隐式选择分配器。
+这里按最长输入准备两块独立缓冲区，各至少需要 `a.len` 个元素。第二组只有三项，输出时只读前三格，避免把上次留下的值也显示出来。
 
 ### Java
 
 ```java
 import java.util.Arrays;
-class NextGreater {
+
+public class Main {
     static int[] solve(int[] a) {
-        int[] out=new int[a.length], stack=new int[a.length]; int top=0;
-        Arrays.fill(out,-1);
-        for(int i=0;i<a.length;i++) {
-            while(top>0 && a[stack[top-1]]<a[i]) out[stack[--top]]=a[i];
-            stack[top++]=i;
+        int[] out = new int[a.length], stack = new int[a.length];
+        int top = 0;
+        Arrays.fill(out, -1);
+        for (int i = 0; i < a.length; i++) {
+            while (top > 0 && a[stack[top - 1]] < a[i]) {
+                int j = stack[--top];
+                out[j] = a[i];
+            }
+            stack[top++] = i;
         }
         return out;
+    }
+
+    public static void main(String[] args) {
+        int[][] cases = {{2, 1, 3, 2, 4}, {2, 2, 3}};
+        for (int[] a : cases) {
+            for (int x : solve(a)) System.out.print(x + " ");
+            System.out.println();
+        }
     }
 }
 ```
 
-固定数组栈避免装箱，输入不能为 null。
+遇到严格递减的输入时，一个下标都不会弹出。因此最坏情况下栈需要容纳全部 n 个下标。
 
 ### Kotlin
 
 ```kotlin
 fun nextGreater(a: IntArray): IntArray {
-    val out=IntArray(a.size) { -1 }; val stack=IntArray(a.size); var top=0
+    val out = IntArray(a.size) { -1 }
+    val stack = IntArray(a.size)
+    var top = 0
     for (i in a.indices) {
-        while (top>0 && a[stack[top-1]]<a[i]) { top--; out[stack[top]]=a[i] }
-        stack[top++]=i
+        while (top > 0 && a[stack[top - 1]] < a[i]) {
+            top--
+            out[stack[top]] = a[i]
+        }
+        stack[top++] = i
     }
     return out
 }
+
+fun main() {
+    println(nextGreater(intArrayOf(2, 1, 3, 2, 4)).joinToString(" "))
+    println(nextGreater(intArrayOf(2, 2, 3)).joinToString(" "))
+}
 ```
 
-空数组自然返回空结果，所有版本保持“严格更大”的同一条件。
+空数组没有可遍历的下标，直接返回空结果。单元素只入栈，不会出栈，答案保留初始值 `-1`。
 
 ## 开放题
 
@@ -164,6 +250,8 @@ fun nextGreater(a: IntArray): IntArray {
 **用单调栈找右侧第一个更大元素，如果还要返回距离，栈里该存值还是下标？**
 
 存下标既能区分多个相同的值，也能直接计算距离。以 `[2,2,3]` 为例，读到下标 2 的 3 时，会先后弹出下标 1 和 0，距离分别是 `2-1=1` 和 `2-0=2`。只保存两个值 2，就丢掉了它们各自的位置。
+
+**如果输入允许负数，仍能用 -1 表示右侧没有更大值吗？** 只返回值时会有歧义。比如 `[-2,-1]` 中，第一个元素的答案真的就是 -1，第二个元素却没有答案。可以返回下标 `[1,-1]`，用非负下标定位实际元素，只让 -1 表示未找到。
 
 ## 选择题
 

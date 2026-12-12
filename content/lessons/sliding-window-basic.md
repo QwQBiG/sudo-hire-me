@@ -50,7 +50,35 @@ prerequisites: ["two-pointers-basic", "array-linked-list"]
 
 ## 多语言示例
 
-以下独立程序都求 `[2,1,5,2,3,2]`、目标 `7` 的最短长度，预期输出 `2`；若不存在达标区间则输出 `0`，这是代码的返回约定，不表示空区间达标。输入保证所有数与目标均为正，且和不超出所用整数类型。
+在 `[2,1,5,2,3,2]` 中找和至少为 `7` 的最短连续区间，预期输出长度 `2`。无解时返回 `0`，它是标记值，空区间没有达标。输入元素和目标都为正整数，累计和与 `n + 1` 均能由相应类型表示。
+
+代码里的 `right` 是刚纳入的元素下标，对应实验中的 `R - 1`。因此代码里的 `right - left + 1` 和实验中的 `R - L` 计算的是同一个长度。
+
+### C
+
+```c
+#include <stdio.h>
+
+size_t min_length(const int a[], size_t n, long long target) {
+    size_t left = 0, best = n + 1;
+    long long sum = 0;
+    for (size_t right = 0; right < n; ++right) {
+        sum += a[right];
+        while (sum >= target) {
+            size_t len = right - left + 1;
+            if (len < best) best = len;
+            sum -= a[left++];
+        }
+    }
+    return best == n + 1 ? 0 : best;
+}
+
+int main(void) {
+    const int a[] = {2, 1, 5, 2, 3, 2};
+    printf("%zu\n", min_length(a, sizeof a / sizeof a[0], 7));
+    return 0;
+}
+```
 
 ### C++
 
@@ -93,7 +121,98 @@ def min_length(a, target):
 print(min_length([2, 1, 5, 2, 3, 2], 7))  # 2
 ```
 
-两段代码把 `right` 当“刚刚纳入的最后一个下标”，所以长度写作 `right-left+1`；实验把 `R` 当“不包含的右边界”，长度写作 `R-L`。表达不同，区间是同一段。
+### Rust
+
+```rust
+fn min_length(a: &[i32], target: i64) -> usize {
+    let (mut left, mut best) = (0, a.len() + 1);
+    let mut sum = 0_i64;
+    for (right, &x) in a.iter().enumerate() {
+        sum += i64::from(x);
+        while sum >= target {
+            best = best.min(right - left + 1);
+            sum -= i64::from(a[left]);
+            left += 1;
+        }
+    }
+    if best > a.len() { 0 } else { best }
+}
+
+fn main() {
+    println!("{}", min_length(&[2, 1, 5, 2, 3, 2], 7));
+}
+```
+
+### Zig
+
+```zig
+const std = @import("std");
+
+fn minLength(a: []const i32, target: i64) usize {
+    var left: usize = 0;
+    var best = a.len + 1;
+    var sum: i64 = 0;
+    for (a, 0..) |x, right| {
+        sum += x;
+        while (sum >= target) {
+            best = @min(best, right - left + 1);
+            sum -= a[left];
+            left += 1;
+        }
+    }
+    return if (best > a.len) 0 else best;
+}
+
+pub fn main() void {
+    std.debug.print("{d}\n", .{minLength(&.{ 2, 1, 5, 2, 3, 2 }, 7)});
+}
+```
+
+### Java
+
+```java
+public class Main {
+    static int minLength(int[] a, long target) {
+        int left = 0, best = a.length + 1;
+        long sum = 0;
+        for (int right = 0; right < a.length; right++) {
+            sum += a[right];
+            while (sum >= target) {
+                best = Math.min(best, right - left + 1);
+                sum -= a[left++];
+            }
+        }
+        return best > a.length ? 0 : best;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(minLength(new int[]{2, 1, 5, 2, 3, 2}, 7));
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+fun minLength(a: IntArray, target: Long): Int {
+    var left = 0
+    var best = a.size + 1
+    var sum = 0L
+    for (right in a.indices) {
+        sum += a[right]
+        while (sum >= target) {
+            best = minOf(best, right - left + 1)
+            sum -= a[left]
+            left++
+        }
+    }
+    return if (best > a.size) 0 else best
+}
+
+fun main() {
+    println(minLength(intArrayOf(2, 1, 5, 2, 3, 2), 7L))
+}
+```
 
 ## 常见误区与练习
 
@@ -115,6 +234,12 @@ print(min_length([2, 1, 5, 2, 3, 2], 7))  # 2
 ## 开放题
 
 给定正整数数组和正数目标，怎样找出和至少达到目标的最短连续子数组，若数组里有负数还能沿用同一方法吗？
+
+## 面试追问
+
+**在正数数组里找和至少为 7 的最短区间，达标后只用一次 if 收缩可以吗？** 输入 `[1,1,7]` 时，读到 7 才首次达标。如果只记录长度 3，再移走第一个 1 就结束，会漏掉长度 2 和 1 的候选。内层 `while` 能在同一个右端点下继续收缩，直到剩下的和不足 7。
+
+**允许数组含零，目标仍为正，最短达标窗口的算法要改吗？** 不用。移走左端的零会让窗口变短而和不变，例如 `[0,0,7]` 能从长度 3 缩到 1。即使和没有下降，左端仍在前进，两个端点合计仍只移动 `O(n)` 次。
 
 ## 参考资料
 

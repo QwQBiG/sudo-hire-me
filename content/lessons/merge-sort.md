@@ -52,7 +52,46 @@ prerequisites: ["sorting-stability", "recursion"]
 
 ## 多语言示例
 
-两段程序按记录的数字键比较，身份标签只用于输出；同一输入 `4a,2,4b,1`，预期输出 `1 2 4a 4b`。它们预先分配一块等长辅助数组，不在每层反复创建切片。
+输入 `4a,2,4b,1`，按数字键比较，身份标签只用于输出。预期得到 `1 2 4a 4b`。仅把比较左右数字键的 `<=` 改成 `<` 后再运行，对比两条 4 的顺序。
+
+七个版本都用左闭右开区间 `[lo, hi)`。`left == mid` 表示左半段已经用完，`right == hi` 表示右半段已经用完。先判断边界，再读两边的键。所有递归调用共用一个与输入等长的缓冲区 `aux`，每次合并后只写回当前区间。
+
+### C
+
+```c
+#include <stdio.h>
+
+typedef struct {
+    int key;
+    const char *tag;
+} Item;
+
+void merge_sort(Item a[], Item aux[], size_t lo, size_t hi) {
+    if (hi - lo <= 1) return;
+    size_t mid = lo + (hi - lo) / 2;
+    merge_sort(a, aux, lo, mid);
+    merge_sort(a, aux, mid, hi);
+
+    size_t left = lo, right = mid;
+    for (size_t k = lo; k < hi; ++k) {
+        if (left == mid) aux[k] = a[right++];
+        else if (right == hi) aux[k] = a[left++];
+        else if (a[left].key <= a[right].key) aux[k] = a[left++];
+        else aux[k] = a[right++];
+    }
+    for (size_t k = lo; k < hi; ++k) a[k] = aux[k];
+}
+
+int main(void) {
+    Item a[] = {{4, "a"}, {2, ""}, {4, "b"}, {1, ""}};
+    enum { n = sizeof a / sizeof a[0] };
+    Item aux[n];
+    merge_sort(a, aux, 0, n);
+    for (size_t i = 0; i < n; ++i)
+        printf("%d%s%c", a[i].key, a[i].tag, i + 1 == n ? '\n' : ' ');
+    return 0;
+}
+```
 
 ### C++
 
@@ -81,10 +120,11 @@ int main() {
     std::vector<Item> a{{4,'a'},{2,' '},{4,'b'},{1,' '}};
     std::vector<Item> aux(a.size());
     mergeSort(a, aux, 0, static_cast<int>(a.size()));
-    for (const Item& item : a) {
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        const Item& item = a[i];
+        if (i > 0) std::cout << ' ';
         std::cout << item.key;
         if (item.tag != ' ') std::cout << item.tag;
-        std::cout << ' ';
     }
     std::cout << '\n';
 }
@@ -112,13 +152,169 @@ def merge_sort(lo, hi):
             aux[k] = items[left]; left += 1
         else:
             aux[k] = items[right]; right += 1
-    items[lo:hi] = aux[lo:hi]
+    for k in range(lo, hi):
+        items[k] = aux[k]
 
 merge_sort(0, len(items))
 print(' '.join(str(key) + tag for key, tag in items))  # 1 2 4a 4b
 ```
 
-Python 最后一行切片赋值在语言层面会创建临时切片；它不改变本例总体 `O(n)` 级别的辅助空间结论，但若严格要求只使用单块固定缓冲区，可用逐位置赋值替代。
+### Rust
+
+```rust
+#[derive(Clone, Copy)]
+struct Item {
+    key: i32,
+    tag: &'static str,
+}
+
+fn merge_sort(a: &mut [Item], aux: &mut [Item], lo: usize, hi: usize) {
+    if hi - lo <= 1 { return; }
+    let mid = lo + (hi - lo) / 2;
+    merge_sort(a, aux, lo, mid);
+    merge_sort(a, aux, mid, hi);
+
+    let (mut left, mut right) = (lo, mid);
+    for k in lo..hi {
+        if left < mid && (right == hi || a[left].key <= a[right].key) {
+            aux[k] = a[left];
+            left += 1;
+        } else {
+            aux[k] = a[right];
+            right += 1;
+        }
+    }
+    a[lo..hi].copy_from_slice(&aux[lo..hi]);
+}
+
+fn main() {
+    let mut a = [
+        Item { key: 4, tag: "a" }, Item { key: 2, tag: "" },
+        Item { key: 4, tag: "b" }, Item { key: 1, tag: "" },
+    ];
+    let mut aux = a;
+    let n = a.len();
+    merge_sort(&mut a, &mut aux, 0, n);
+    for (i, item) in a.iter().enumerate() {
+        if i > 0 { print!(" "); }
+        print!("{}{}", item.key, item.tag);
+    }
+    println!();
+}
+```
+
+### Zig
+
+```zig
+const std = @import("std");
+const Item = struct { key: i32, tag: []const u8 };
+
+fn mergeSort(a: []Item, aux: []Item, lo: usize, hi: usize) void {
+    if (hi - lo <= 1) return;
+    const mid = lo + (hi - lo) / 2;
+    mergeSort(a, aux, lo, mid);
+    mergeSort(a, aux, mid, hi);
+
+    var left = lo;
+    var right = mid;
+    for (lo..hi) |k| {
+        if (left < mid and (right == hi or a[left].key <= a[right].key)) {
+            aux[k] = a[left];
+            left += 1;
+        } else {
+            aux[k] = a[right];
+            right += 1;
+        }
+    }
+    @memcpy(a[lo..hi], aux[lo..hi]);
+}
+
+pub fn main() void {
+    var a = [_]Item{
+        .{ .key = 4, .tag = "a" }, .{ .key = 2, .tag = "" },
+        .{ .key = 4, .tag = "b" }, .{ .key = 1, .tag = "" },
+    };
+    var aux: [a.len]Item = undefined;
+    mergeSort(&a, &aux, 0, a.len);
+    for (a, 0..) |item, i| {
+        if (i > 0) std.debug.print(" ", .{});
+        std.debug.print("{d}{s}", .{ item.key, item.tag });
+    }
+    std.debug.print("\n", .{});
+}
+```
+
+### Java
+
+```java
+public class Main {
+    static class Item {
+        final int key;
+        final String tag;
+        Item(int key, String tag) {
+            this.key = key;
+            this.tag = tag;
+        }
+    }
+
+    static void mergeSort(Item[] a, Item[] aux, int lo, int hi) {
+        if (hi - lo <= 1) return;
+        int mid = lo + (hi - lo) / 2;
+        mergeSort(a, aux, lo, mid);
+        mergeSort(a, aux, mid, hi);
+
+        int left = lo, right = mid;
+        for (int k = lo; k < hi; k++) {
+            if (left == mid) aux[k] = a[right++];
+            else if (right == hi) aux[k] = a[left++];
+            else if (a[left].key <= a[right].key) aux[k] = a[left++];
+            else aux[k] = a[right++];
+        }
+        System.arraycopy(aux, lo, a, lo, hi - lo);
+    }
+
+    public static void main(String[] args) {
+        Item[] a = {new Item(4, "a"), new Item(2, ""),
+                    new Item(4, "b"), new Item(1, "")};
+        mergeSort(a, new Item[a.length], 0, a.length);
+        for (int i = 0; i < a.length; i++) {
+            if (i > 0) System.out.print(" ");
+            System.out.print(a[i].key + a[i].tag);
+        }
+        System.out.println();
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+data class Item(val key: Int, val tag: String)
+
+fun mergeSort(a: Array<Item>, aux: Array<Item>, lo: Int, hi: Int) {
+    if (hi - lo <= 1) return
+    val mid = lo + (hi - lo) / 2
+    mergeSort(a, aux, lo, mid)
+    mergeSort(a, aux, mid, hi)
+
+    var left = lo
+    var right = mid
+    for (k in lo until hi) {
+        if (left < mid && (right == hi || a[left].key <= a[right].key)) {
+            aux[k] = a[left++]
+        } else {
+            aux[k] = a[right++]
+        }
+    }
+    aux.copyInto(a, lo, lo, hi)
+}
+
+fun main() {
+    val a = arrayOf(Item(4, "a"), Item(2, ""), Item(4, "b"), Item(1, ""))
+    mergeSort(a, a.copyOf(), 0, a.size)
+    println(a.joinToString(" ") { it.key.toString() + it.tag })
+}
+```
 
 ## 选择题
 
@@ -134,6 +330,12 @@ Python 最后一行切片赋值在语言层面会创建临时切片；它不改�
 ## 开放题
 
 归并排序怎样把数组排好序，什么细节决定稳定性，时间和空间成本分别是多少？
+
+## 面试追问
+
+**两个半段排好后，怎样用一次比较判断可以跳过归并？** 若左段最大键 `a[mid-1].key` 不大于右段最小键 `a[mid].key`，两段拼起来就已经有序。相等时左记录本来就在前，直接返回也稳定。在递归调用之后加这条判断，完全有序的输入只需要线性时间，最坏时间仍为 O(n log n)。
+
+**每一层都要合并 n 个元素，为什么辅助数组不用开到 n log n？** 各层使用的是同一块空间。子区间完成归并就把结果写回原数组，父区间可以覆盖缓冲区里的旧内容。所有层累计处理的元素数和同一时刻需要存放的元素数不同。
 
 ## 参考资料
 

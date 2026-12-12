@@ -48,7 +48,71 @@ prerequisites: ["hash-table", "amortized-dynamic-array"]
 
 ## 多语言示例
 
-两段程序都按本课的 `M=4`、阈值 `0.75`、翻倍策略插入 `2,6,10,14`。它们把键当作集合元素，重复键不增加 N；只接受非负整数。预期最终桶 2 为 `2 10`、桶 6 为 `6 14`，且查找 10 命中。
+初始 4 个桶，依次插入 `2,6,10,6,14`。这是集合，第二次插入 6 应当直接跳过。最后一个新键 14 才会让负载因子超过 0.75，引发扩容。把 `(N+1)/M > 3/4` 写成 `4*(N+1) > 3*M`，就不会因整数除法丢掉小数。
+
+本例只使用这几个非负整数，最多 4 个不同键、8 个桶。输出非空桶的内容和查找 10 的结果。也可以把最后的 14 删掉再运行，检查三个不同键是否仍在同一个桶里。
+
+```text
+bucket 2: 2 10
+bucket 6: 6 14
+true
+```
+
+### C
+
+```c
+#include <stdbool.h>
+#include <stdio.h>
+
+typedef struct {
+    int keys[4];
+    int size;
+} Bucket;
+
+bool contains(const Bucket *chain, int key) {
+    for (int i = 0; i < chain->size; ++i)
+        if (chain->keys[i] == key) return true;
+    return false;
+}
+
+void place(Bucket buckets[], int m, int key) {
+    Bucket *chain = &buckets[key % m];
+    chain->keys[chain->size++] = key;
+}
+
+int main(void) {
+    Bucket small[4] = {0}, large[8] = {0};
+    Bucket *buckets = small;
+    int m = 4, count = 0;
+    const int keys[] = {2, 6, 10, 6, 14};
+    for (size_t k = 0; k < sizeof keys / sizeof keys[0]; ++k) {
+        int key = keys[k];
+        if (contains(&buckets[key % m], key)) continue;
+        if (4 * (count + 1) > 3 * m) {
+            if (m == 8) return 1;
+            for (int i = 0; i < m; ++i)
+                for (int j = 0; j < buckets[i].size; ++j)
+                    place(large, 2 * m, buckets[i].keys[j]);
+            buckets = large;
+            m *= 2;
+        }
+        if (count == 4) return 1;
+        place(buckets, m, key);
+        ++count;
+    }
+    for (int i = 0; i < m; ++i) {
+        if (!buckets[i].size) continue;
+        printf("bucket %d:", i);
+        for (int j = 0; j < buckets[i].size; ++j)
+            printf(" %d", buckets[i].keys[j]);
+        puts("");
+    }
+    puts(contains(&buckets[10 % m], 10) ? "true" : "false");
+    return 0;
+}
+```
+
+预留两张表模拟一次扩容。每个桶能装下 4 个键，即使这 4 个键全部冲突也不会丢失元素。
 
 ### C++
 
@@ -89,7 +153,7 @@ public:
 };
 int main() {
     HashSet table;
-    for (int key : {2, 6, 10, 14}) table.insert(key);
+    for (int key : {2, 6, 10, 6, 14}) table.insert(key);
     table.print();
     std::cout << std::boolalpha << table.contains(10) << '\n';
 }
@@ -119,15 +183,165 @@ class HashSet:
         self.count += 1
 
 table = HashSet()
-for key in (2, 6, 10, 14):
+for key in (2, 6, 10, 6, 14):
     table.insert(key)
 for index, chain in enumerate(table.buckets):
     if chain:
-        print('bucket', index, ':', *chain)
-print(table.contains(10))  # True
+        print(f'bucket {index}:', *chain)
+print(str(table.contains(10)).lower())
 ```
 
-本例键固定为非负且数量小，避免示例阈值乘法的整数溢出问题。工程实现还需定义负键映射、容量上限与异常处理。Python 的列表成员检查是桶内线性搜索。
+`[[] for _ in range(4)]` 为每个桶创建一份独立列表。若误写为 `[[]] * 4`，往一个桶追加就会改变所有桶里的内容。
+
+### Rust
+
+```rust
+fn main() {
+    let mut buckets: Vec<Vec<usize>> = vec![vec![]; 4];
+    let mut count = 0;
+    for key in [2, 6, 10, 6, 14] {
+        if buckets[key % buckets.len()].contains(&key) {
+            continue;
+        }
+        if 4 * (count + 1) > 3 * buckets.len() {
+            let m = 2 * buckets.len();
+            let mut next = vec![vec![]; m];
+            for stored in buckets.into_iter().flatten() {
+                next[stored % m].push(stored);
+            }
+            buckets = next;
+        }
+        let index = key % buckets.len();
+        buckets[index].push(key);
+        count += 1;
+    }
+    for (i, chain) in buckets.iter().enumerate() {
+        if chain.is_empty() { continue; }
+        print!("bucket {i}:");
+        for key in chain { print!(" {key}"); }
+        println!();
+    }
+    println!("{}", buckets[10 % buckets.len()].contains(&10));
+}
+```
+
+`flatten()` 依次取出所有旧桶中的键。新表的桶号只取决于键和新的桶数，搬迁时不增加 `count`。
+
+### Zig
+
+```zig
+const std = @import("std");
+
+const Bucket = struct {
+    keys: [4]usize = undefined,
+    len: usize = 0,
+
+    fn contains(self: *const Bucket, key: usize) bool {
+        return std.mem.indexOfScalar(usize, self.keys[0..self.len], key) != null;
+    }
+    fn append(self: *Bucket, key: usize) void {
+        self.keys[self.len] = key;
+        self.len += 1;
+    }
+};
+
+pub fn main() !void {
+    var small = [_]Bucket{.{}} ** 4;
+    var large = [_]Bucket{.{}} ** 8;
+    var buckets: []Bucket = &small;
+    var count: usize = 0;
+    for ([_]usize{ 2, 6, 10, 6, 14 }) |key| {
+        if (buckets[key % buckets.len].contains(key)) continue;
+        if (count == 4) return error.TooManyKeys;
+        if (4 * (count + 1) > 3 * buckets.len) {
+            for (buckets) |*chain| {
+                for (chain.keys[0..chain.len]) |stored| {
+                    large[stored % large.len].append(stored);
+                }
+            }
+            buckets = &large;
+        }
+        buckets[key % buckets.len].append(key);
+        count += 1;
+    }
+    for (buckets, 0..) |*chain, i| {
+        if (chain.len == 0) continue;
+        std.debug.print("bucket {d}:", .{i});
+        for (chain.keys[0..chain.len]) |key| std.debug.print(" {d}", .{key});
+        std.debug.print("\n", .{});
+    }
+    std.debug.print("{}\n", .{buckets[10 % buckets.len].contains(10)});
+}
+```
+
+这里只读 `keys[0..len]`，跳过未初始化的槽位。为演示一次扩容，预留 4 桶和 8 桶两种容量。
+
+### Java
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    static List<List<Integer>> emptyTable(int m) {
+        List<List<Integer>> table = new ArrayList<>();
+        for (int i = 0; i < m; ++i) table.add(new ArrayList<>());
+        return table;
+    }
+
+    public static void main(String[] args) {
+        List<List<Integer>> buckets = emptyTable(4);
+        int count = 0;
+        for (int key : new int[]{2, 6, 10, 6, 14}) {
+            if (buckets.get(key % buckets.size()).contains(key)) continue;
+            if (4 * (count + 1) > 3 * buckets.size()) {
+                int m = 2 * buckets.size();
+                List<List<Integer>> next = emptyTable(m);
+                for (List<Integer> chain : buckets)
+                    for (int stored : chain) next.get(stored % m).add(stored);
+                buckets = next;
+            }
+            buckets.get(key % buckets.size()).add(key);
+            ++count;
+        }
+        for (int i = 0; i < buckets.size(); ++i) {
+            if (buckets.get(i).isEmpty()) continue;
+            System.out.print("bucket " + i + ":");
+            for (int key : buckets.get(i)) System.out.print(" " + key);
+            System.out.println();
+        }
+        System.out.println(buckets.get(10 % buckets.size()).contains(10));
+    }
+}
+```
+
+最外层列表的长度是桶数。每个内层列表只放同一桶的键，`contains` 比较的是键值。
+
+### Kotlin
+
+```kotlin
+fun main() {
+    var buckets = Array(4) { mutableListOf<Int>() }
+    var count = 0
+    for (key in intArrayOf(2, 6, 10, 6, 14)) {
+        if (key in buckets[key % buckets.size]) continue
+        if (4 * (count + 1) > 3 * buckets.size) {
+            val next = Array(2 * buckets.size) { mutableListOf<Int>() }
+            for (chain in buckets)
+                for (stored in chain) next[stored % next.size].add(stored)
+            buckets = next
+        }
+        buckets[key % buckets.size].add(key)
+        count++
+    }
+    for ((i, chain) in buckets.withIndex()) {
+        if (chain.isNotEmpty()) println("bucket $i: ${chain.joinToString(" ")}")
+    }
+    println(10 in buckets[10 % buckets.size])
+}
+```
+
+插入前重新取 `buckets.size`。若沿用扩容前的桶号，14 就会被错误地放进桶 2。
 
 ## 容易混淆
 

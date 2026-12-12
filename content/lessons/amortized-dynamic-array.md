@@ -60,7 +60,50 @@ prerequisites: ["array-linked-list", "complexity"]
 
 ## 多语言示例
 
-下面自行实现一个容量翻倍的字符数组，避免依赖标准容器未承诺的实际增长系数。输入依次是 A、B、C、D、E；每次打印追加后的 `size capacity 累计旧元素搬迁数`，最后应为 `5 8 7`。
+从容量 1 开始，依次追加 A、B、C、D、E。每行输出 `size capacity 累计旧元素搬迁数`。把第 3 行和第 4 行连着看，追加 D 没有触发扩容，最后一列仍然是 3。
+
+```text
+1 1 0
+2 2 1
+3 4 3
+4 4 3
+5 8 7
+```
+
+各版都显式翻倍并搬迁，只统计旧元素的复制。再加上 5 次新元素写入，合计 12 次。这里只追加 5 个字符，容量翻倍不会超出整数范围。
+
+### C
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    size_t size = 0, capacity = 1, copied = 0;
+    char *data = malloc(capacity);
+    if (!data) return 1;
+    for (const char *p = "ABCDE"; *p; ++p) {
+        if (size == capacity) {
+            char *next = malloc(capacity * 2);
+            if (!next) {
+                free(data);
+                return 1;
+            }
+            for (size_t i = 0; i < size; ++i) next[i] = data[i];
+            copied += size;
+            free(data);
+            data = next;
+            capacity *= 2;
+        }
+        data[size++] = *p;
+        printf("%zu %zu %zu\n", size, capacity, copied);
+    }
+    free(data);
+    return 0;
+}
+```
+
+`data` 按长度保存元素，不当作以零结尾的 C 字符串。分配新空间成功后才复制并释放旧空间。
 
 ### C++
 
@@ -126,10 +169,99 @@ array = DoublingArray()
 for value in 'ABCDE':
     array.append(value)
     array.report()
-# 最后一行：5 8 7
 ```
 
-上述成本只数显式元素写入；真实运行时间还包含分配、初始化和语言运行时开销。Python 示例的 `[None] * capacity` 会初始化新槽位，仍是与容量同阶；总量在倍增序列下也为 `O(n)`。标准容器的容量增长策略可能不同，但只要保持合适的几何增长率，类似的均摊论证仍适用。
+`[None] * capacity` 还会初始化新槽位。这部分工作与新容量成正比，对倍增序列求和也只有 `O(n)`。这里的容量用列表长度表示，实际分配策略由运行时决定。
+
+### Rust
+
+```rust
+fn main() {
+    let mut data = vec![0u8; 1];
+    let mut copied = 0;
+    for (i, &value) in b"ABCDE".iter().enumerate() {
+        if i == data.len() {
+            let mut next = vec![0u8; data.len() * 2];
+            next[..i].copy_from_slice(&data);
+            copied += i;
+            data = next;
+        }
+        data[i] = value;
+        println!("{} {} {}", i + 1, data.len(), copied);
+    }
+}
+```
+
+`i` 是新元素要写入的位置，也等于追加之前已经使用的格数。这里只在存满时复制，因此 `data` 和 `next[..i]` 的长度相同。
+
+### Zig
+
+```zig
+const std = @import("std");
+
+pub fn main() !void {
+    const allocator = std.heap.page_allocator;
+    var data = try allocator.alloc(u8, 1);
+    defer allocator.free(data);
+    var copied: usize = 0;
+    for ("ABCDE", 0..) |value, i| {
+        if (i == data.len) {
+            const next = try allocator.alloc(u8, data.len * 2);
+            @memcpy(next[0..i], data);
+            copied += i;
+            allocator.free(data);
+            data = next;
+        }
+        data[i] = value;
+        std.debug.print("{d} {d} {d}\n", .{ i + 1, data.len, copied });
+    }
+}
+```
+
+每次扩容先搬迁，再释放旧切片。`defer` 在函数退出时释放当时的 `data`，包括中途分配失败的情形。
+
+### Java
+
+```java
+import java.util.Arrays;
+
+public class Main {
+    public static void main(String[] args) {
+        char[] data = new char[1];
+        int size = 0, copied = 0;
+        for (char value : "ABCDE".toCharArray()) {
+            if (size == data.length) {
+                data = Arrays.copyOf(data, data.length * 2);
+                copied += size;
+            }
+            data[size++] = value;
+            System.out.println(size + " " + data.length + " " + copied);
+        }
+    }
+}
+```
+
+`Arrays.copyOf` 会分配新数组并复制旧内容。若一开始就分配 5 个槽位，这组追加的搬迁次数将降为 0。
+
+### Kotlin
+
+```kotlin
+fun main() {
+    var data = CharArray(1)
+    var size = 0
+    var copied = 0
+    for (value in "ABCDE") {
+        if (size == data.size) {
+            data = data.copyOf(data.size * 2)
+            copied += size
+        }
+        data[size++] = value
+        println("$size ${data.size} $copied")
+    }
+}
+```
+
+`data.size` 表示底层数组的长度，`size` 是已经写入的元素数。第 3 次追加后两者首次不同。
 
 ## 选择题
 

@@ -44,7 +44,51 @@ prerequisites: ["tree-traversal", "graph-bfs"]
 
 ## 多语言示例
 
-两段程序都执行 `union(0,1)`、`union(2,3)`、`union(0,2)`；查询 0 与 3 为真，0 与 4 为假；随后 `find(3)` 压缩路径。预期输出 `true false`（Python 为 `True False`）。
+七个程序都依次合并 `(0,1)`、`(2,3)`、`(0,2)`，输入编号限定在 0 到 5。预期输出两行。
+
+- `true false` 表示 0 与 3 连通，0 与 4 不连通。
+- `2 0 4` 依次是查询前 `parent[3]`、查询后 `parent[3]`、再合并 1 与 3 后含 0 的集合大小。
+
+第一次判断 0 与 3 是否连通就会调用 `find(3)`，此时路径已经压缩。要观察变化，需要在查询**之前**保存旧父节点。每次合并都先比较两个根，同根就返回，这样最后的集合大小仍是 4。
+
+### C
+
+```c
+#include <stdio.h>
+
+enum { N = 6 };
+static int parent[N], size[N];
+
+static int find(int x) {
+    if (parent[x] != x) parent[x] = find(parent[x]);
+    return parent[x];
+}
+
+static void unite(int a, int b) {
+    a = find(a);
+    b = find(b);
+    if (a == b) return;
+    if (size[a] < size[b]) {
+        int tmp = a; a = b; b = tmp;
+    }
+    parent[b] = a;
+    size[a] += size[b];
+}
+
+int main(void) {
+    for (int i = 0; i < N; ++i) { parent[i] = i; size[i] = 1; }
+    unite(0, 1); unite(2, 3); unite(0, 2);
+    int before = parent[3];
+    int root = find(0);
+    int same3 = root == find(3);
+    int same4 = root == find(4);
+    int after = parent[3];
+    unite(1, 3);
+    printf("%s %s\n", same3 ? "true" : "false", same4 ? "true" : "false");
+    printf("%d %d %d\n", before, after, size[find(0)]);
+    return 0;
+}
+```
 
 ### C++
 
@@ -70,13 +114,18 @@ public:
         size[a] += size[b];
     }
     bool connected(int a, int b) { return find(a) == find(b); }
+    int directParent(int x) const { return parent[x]; }
+    int groupSize(int x) { return size[find(x)]; }
 };
 
 int main() {
     DSU dsu(6);
     dsu.unite(0, 1); dsu.unite(2, 3); dsu.unite(0, 2);
+    int before = dsu.directParent(3);
     std::cout << std::boolalpha << dsu.connected(0, 3) << ' ' << dsu.connected(0, 4) << '\n';
-    dsu.find(3);
+    int after = dsu.directParent(3);
+    dsu.unite(1, 3);
+    std::cout << before << ' ' << after << ' ' << dsu.groupSize(0) << '\n';
 }
 ```
 
@@ -110,11 +159,161 @@ dsu = DSU(6)
 dsu.union(0, 1)
 dsu.union(2, 3)
 dsu.union(0, 2)
-print(dsu.connected(0, 3), dsu.connected(0, 4))  # True False
-dsu.find(3)
+before = dsu.parent[3]
+print(str(dsu.connected(0, 3)).lower(), str(dsu.connected(0, 4)).lower())
+after = dsu.parent[3]
+dsu.union(1, 3)
+print(before, after, dsu.size[dsu.find(0)])
 ```
 
-这两段代码假设参数下标合法；实际接口若面对不可信输入，应先检查 `0≤x<n`。Python 的负下标会指向列表末尾，不能靠默认列表行为把 `-1` 当合法元素。
+Python 的负下标会指向列表末尾。若编号来自外部，使用它之前要先检查 `0 ≤ x < n`，否则可能把 `-1` 当作最后一个元素。
+
+### Rust
+
+```rust
+fn find(parent: &mut [usize], x: usize) -> usize {
+    let p = parent[x];
+    if p != x {
+        parent[x] = find(parent, p);
+    }
+    parent[x]
+}
+
+fn unite(parent: &mut [usize], size: &mut [usize], a: usize, b: usize) {
+    let mut a = find(parent, a);
+    let mut b = find(parent, b);
+    if a == b { return; }
+    if size[a] < size[b] { std::mem::swap(&mut a, &mut b); }
+    parent[b] = a;
+    size[a] += size[b];
+}
+
+fn main() {
+    let mut parent: Vec<usize> = (0..6).collect();
+    let mut size = [1; 6];
+    for (a, b) in [(0, 1), (2, 3), (0, 2)] {
+        unite(&mut parent, &mut size, a, b);
+    }
+    let before = parent[3];
+    let root = find(&mut parent, 0);
+    let same3 = root == find(&mut parent, 3);
+    let same4 = root == find(&mut parent, 4);
+    let after = parent[3];
+    unite(&mut parent, &mut size, 1, 3);
+    println!("{same3} {same4}");
+    println!("{before} {after} {}", size[find(&mut parent, 0)]);
+}
+```
+
+`find` 要借用可变切片。虽然查询没有改变集合成员，压缩路径仍会写入 `parent`。
+
+### Zig
+
+```zig
+const std = @import("std");
+
+fn find(parent: []usize, x: usize) usize {
+    if (parent[x] != x) parent[x] = find(parent, parent[x]);
+    return parent[x];
+}
+
+fn unite(parent: []usize, size: []usize, x: usize, y: usize) void {
+    var a = find(parent, x);
+    var b = find(parent, y);
+    if (a == b) return;
+    if (size[a] < size[b]) std.mem.swap(usize, &a, &b);
+    parent[b] = a;
+    size[a] += size[b];
+}
+
+pub fn main() void {
+    var parent = [_]usize{ 0, 1, 2, 3, 4, 5 };
+    var size = [_]usize{1} ** 6;
+    unite(&parent, &size, 0, 1);
+    unite(&parent, &size, 2, 3);
+    unite(&parent, &size, 0, 2);
+    const before = parent[3];
+    const root = find(&parent, 0);
+    const same3 = root == find(&parent, 3);
+    const same4 = root == find(&parent, 4);
+    const after = parent[3];
+    unite(&parent, &size, 1, 3);
+    std.debug.print("{} {}\n", .{ same3, same4 });
+    std.debug.print("{d} {d} {d}\n", .{ before, after, size[find(&parent, 0)] });
+}
+```
+
+### Java
+
+```java
+public class Main {
+    private final int[] parent = new int[6], size = new int[6];
+
+    Main() {
+        for (int i = 0; i < 6; i++) { parent[i] = i; size[i] = 1; }
+    }
+
+    int find(int x) {
+        if (parent[x] != x) parent[x] = find(parent[x]);
+        return parent[x];
+    }
+
+    void unite(int a, int b) {
+        a = find(a);
+        b = find(b);
+        if (a == b) return;
+        if (size[a] < size[b]) { int tmp = a; a = b; b = tmp; }
+        parent[b] = a;
+        size[a] += size[b];
+    }
+
+    public static void main(String[] args) {
+        Main d = new Main();
+        d.unite(0, 1); d.unite(2, 3); d.unite(0, 2);
+        int before = d.parent[3];
+        int root = d.find(0);
+        System.out.println((root == d.find(3)) + " " + (root == d.find(4)));
+        int after = d.parent[3];
+        d.unite(1, 3);
+        System.out.println(before + " " + after + " " + d.size[d.find(0)]);
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+fun main() {
+    val parent = IntArray(6) { it }
+    val size = IntArray(6) { 1 }
+
+    fun find(x: Int): Int {
+        if (parent[x] != x) parent[x] = find(parent[x])
+        return parent[x]
+    }
+
+    fun unite(x: Int, y: Int) {
+        var a = find(x)
+        var b = find(y)
+        if (a == b) return
+        if (size[a] < size[b]) {
+            val tmp = a
+            a = b
+            b = tmp
+        }
+        parent[b] = a
+        size[a] += size[b]
+    }
+
+    unite(0, 1); unite(2, 3); unite(0, 2)
+    val before = parent[3]
+    val root = find(0)
+    println("${root == find(3)} ${root == find(4)}")
+    val after = parent[3]
+    unite(1, 3)
+    println("$before $after ${size[find(0)]}")
+}
+```
 
 ## 哪些题不能直接套
 
@@ -136,6 +335,12 @@ dsu.find(3)
 ## 开放题
 
 图中不断加入无向边时，怎样用并查集快速判断两点是否连通，这种方法有哪些局限？
+
+## 面试追问
+
+**并查集里两个元素的直接父节点不同，能断定不连通吗？** 不能。合并 `(0,1)`、`(2,3)`、`(0,2)` 后，1 的父节点是 0，3 的父节点还是 2。顺着父节点再走一步，3 也到达 0。判断连通性要比较根。
+
+**并查集建好后有 6 个独立元素，依次合并 `(0,1)`、`(2,3)`、`(0,2)`、`(1,3)`，还剩几个集合？** 还剩 3 个。前 3 次合并各减少 1 个集合，最后 1 和 3 已经同根。维护一个初始为 6 的计数器，只有实际连接两个不同的根时才减一。
 
 ## 参考资料
 

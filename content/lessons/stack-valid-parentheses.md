@@ -46,7 +46,39 @@ prerequisites: ["stack-queue"]
 
 ## 多语言示例
 
-两段程序都输出 `true false`：`([{}])` 合法，`([)]` 不合法。输入限定为六种括号字符；代码对其他字符显式返回不合法，不把它们悄悄当作括号处理。
+`([{}])` 合法，`([)]` 不合法，预期输出 `true false`。输入限定为六种括号字符，其他字符返回不合法。有两种等价写法。存左括号时，读到 `)` 要去找栈顶的 `(`。若直接存它期待的右括号，读到 `)` 就能和栈顶直接比较。
+
+### C
+
+```c
+#include <stdbool.h>
+#include <stdio.h>
+
+bool valid(const char *s, char *stack) {
+    size_t top = 0;
+    for (; *s; ++s) {
+        switch (*s) {
+            case '(': stack[top++] = ')'; break;
+            case '[': stack[top++] = ']'; break;
+            case '{': stack[top++] = '}'; break;
+            case ')': case ']': case '}':
+                if (top == 0 || stack[--top] != *s) return false;
+                break;
+            default: return false;
+        }
+    }
+    return top == 0;
+}
+
+int main(void) {
+    char stack[6];
+    printf("%s ", valid("([{}])", stack) ? "true" : "false");
+    puts(valid("([)]", stack) ? "true" : "false");
+    return 0;
+}
+```
+
+调用方提供至少与 C 字符串长度相同的栈空间。这里较长的输入有 6 个字符。`||` 的短路求值保证空栈时不会执行 `--top`。
 
 ### C++
 
@@ -93,7 +125,106 @@ def valid(text):
             return False
     return not stack
 
-print(valid('([{}])'), valid('([)]'))  # True False
+print(str(valid('([{}])')).lower(), str(valid('([)]')).lower())
+```
+
+### Rust
+
+```rust
+fn valid(text: &str) -> bool {
+    let mut stack = Vec::new();
+    for c in text.chars() {
+        match c {
+            '(' => stack.push(')'),
+            '[' => stack.push(']'),
+            '{' => stack.push('}'),
+            ')' | ']' | '}' => if stack.pop() != Some(c) { return false; },
+            _ => return false,
+        }
+    }
+    stack.is_empty()
+}
+
+fn main() {
+    println!("{} {}", valid("([{}])"), valid("([)]"));
+}
+```
+
+### Zig
+
+```zig
+const std = @import("std");
+
+fn valid(text: []const u8, stack: []u8) bool {
+    std.debug.assert(stack.len >= text.len);
+    var top: usize = 0;
+    for (text) |c| {
+        const close: u8 = switch (c) {
+            '(' => ')', '[' => ']', '{' => '}',
+            ')', ']', '}' => {
+                if (top == 0 or stack[top - 1] != c) return false;
+                top -= 1;
+                continue;
+            },
+            else => return false,
+        };
+        stack[top] = close;
+        top += 1;
+    }
+    return top == 0;
+}
+
+pub fn main() void {
+    var stack: [6]u8 = undefined;
+    const first = valid("([{}])", &stack);
+    const second = valid("([)]", &stack);
+    std.debug.print("{} {}\n", .{ first, second });
+}
+```
+
+### Java
+
+```java
+import java.util.ArrayDeque;
+
+public class Main {
+    static boolean valid(String text) {
+        ArrayDeque<Character> stack = new ArrayDeque<>();
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '(') stack.push(')');
+            else if (c == '[') stack.push(']');
+            else if (c == '{') stack.push('}');
+            else if (stack.isEmpty() || stack.pop() != c) return false;
+        }
+        return stack.isEmpty();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(valid("([{}])") + " " + valid("([)]"));
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+fun valid(text: String): Boolean {
+    val stack = java.util.ArrayDeque<Char>()
+    for (c in text) {
+        when (c) {
+            '(' -> stack.push(')')
+            '[' -> stack.push(']')
+            '{' -> stack.push('}')
+            else -> if (stack.isEmpty() || stack.pop() != c) return false
+        }
+    }
+    return stack.isEmpty()
+}
+
+fun main() {
+    println(valid("([{}])").toString() + " " + valid("([)]"))
+}
 ```
 
 ## 常见误区
@@ -117,6 +248,10 @@ print(valid('([{}])'), valid('([)]'))  # True False
 ## 开放题
 
 给定一个只含圆括号、方括号和花括号的字符串，怎样判断所有括号是否正确配对和嵌套？
+
+## 面试追问
+
+**如果输入只有一种圆括号，能把额外空间降到 O(1) 吗？** 可以用一个计数器。遇到左括号加一，遇到右括号减一。任何时刻出现负数就失败，扫完还要检查计数为零。例如 `)(` 的总数抵消了，但第一个字符就会让计数变负。多种括号还要记住闭合顺序，单个深度计数器就不够了。
 
 ## 参考资料
 

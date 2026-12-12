@@ -35,26 +35,46 @@ prerequisites: ["array-bounds-slices"]
 
 ## 多语言示例
 
-下面均是求和函数，输入元素与累加值要求在目标整数类型范围内；不存在用整数溢出“证明正确”的前提。空数组返回 0，`[2,4,6]` 返回 12，时间 O(n)、额外空间 O(1)。
+依次求空数组、`[2,4,6]` 和 `[2,-2]` 的和，预期输出 `0 12 0`。第一个和第三个结果相同，但前者没有进入循环，后者的累加值依次为 0、2、0。可以在每次累加之后观察它是否等于已经处理的前缀和。
+
+假设输入和每一步的前缀和都能用相应的整数类型表示。按固定宽度、单次加法为常数时间的模型，求和需要 Θ(n) 时间、O(1) 额外空间。
 
 ### C
 
 ```c
 #include <stddef.h>
+#include <stdio.h>
+
 long long sum(const int *a, size_t n) {
     long long total = 0;
     for (size_t i = 0; i < n; ++i) total += a[i];
     return total;
 }
+
+int main(void) {
+    const int a[] = {2, 4, 6}, b[] = {2, -2};
+    printf("%lld %lld %lld\n", sum(NULL, 0), sum(a, 3), sum(b, 2));
+    return 0;
+}
 ```
 
-n>0 时 a 必须指向至少 n 个有效元素，结果在 long long 范围内。
+这里传入 `NULL, 0` 时循环体不执行。`n > 0` 时，`a` 必须指向至少 n 个有效元素。
 
 ### C++
 
 ```cpp
+#include <iostream>
 #include <vector>
-long long sum(const std::vector<int>& a) { long long s=0; for (int x : a) s+=x; return s; }
+
+long long sum(const std::vector<int>& a) {
+    long long s = 0;
+    for (int x : a) s += x;
+    return s;
+}
+
+int main() {
+    std::cout << sum({}) << ' ' << sum({2, 4, 6}) << ' ' << sum({2, -2}) << '\n';
+}
 ```
 
 范围 for 隐藏索引，已处理前缀这个证明仍适用。
@@ -67,6 +87,8 @@ def total(values):
     for value in values:
         result += value
     return result
+
+print(total([]), total([2, 4, 6]), total([2, -2]))
 ```
 
 此处限定 int 元素；Python 整数可增长，但位复杂度并非永远 O(1)。
@@ -74,15 +96,39 @@ def total(values):
 ### Rust
 
 ```rust
-fn total(values: &[i32]) -> i64 { let mut s = 0i64; for &x in values { s += i64::from(x); } s }
+fn total(values: &[i32]) -> i64 {
+    let mut s = 0i64;
+    for &x in values {
+        s += i64::from(x);
+    }
+    s
+}
+
+fn main() {
+    println!("{} {} {}", total(&[]), total(&[2, 4, 6]), total(&[2, -2]));
+}
 ```
 
-先扩展类型再累加，仍要求总体和不溢出 i64。
+先把每项转为 `i64` 再累加。即使最后结果很小，也要保证中间的前缀和能放进 `i64`。
 
 ### Zig
 
 ```zig
-fn total(values: []const i32) i64 { var s: i64 = 0; for (values) |x| { s += x; } return s; }
+const std = @import("std");
+
+fn total(values: []const i32) i64 {
+    var s: i64 = 0;
+    for (values) |x| {
+        s += x;
+    }
+    return s;
+}
+
+pub fn main() void {
+    std.debug.print("{d} {d} {d}\n", .{
+        total(&.{}), total(&.{ 2, 4, 6 }), total(&.{ 2, -2 }),
+    });
+}
 ```
 
 Zig 0.15.2 的 slice 携带长度；整数溢出依构建模式处理，不应依赖它。
@@ -90,7 +136,18 @@ Zig 0.15.2 的 slice 携带长度；整数溢出依构建模式处理，不应�
 ### Java
 
 ```java
-class Sums { static long total(int[] a) { long s=0; for (int x:a) s+=x; return s; } }
+public class Main {
+    static long total(int[] a) {
+        long s = 0;
+        for (int x : a) s += x;
+        return s;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(total(new int[]{}) + " " + total(new int[]{2, 4, 6})
+            + " " + total(new int[]{2, -2}));
+    }
+}
 ```
 
 非 null 数组，使用 long 累加；不会把数组越界视为合法输入。
@@ -98,10 +155,23 @@ class Sums { static long total(int[] a) { long s=0; for (int x:a) s+=x; return s
 ### Kotlin
 
 ```kotlin
-fun total(values: IntArray): Long { var s=0L; for (x in values) s+=x; return s }
+fun total(values: IntArray): Long {
+    var s = 0L
+    for (x in values) s += x
+    return s
+}
+
+fun main() {
+    val inputs = listOf(intArrayOf(), intArrayOf(2, 4, 6), intArrayOf(2, -2))
+    println(inputs.joinToString(" ") { total(it).toString() })
+}
 ```
 
-Int 元素累加至 Long，返回 12L。
+初值 `0L` 让累加器使用 `Long`，空数组直接保留这个初值。
+
+## 面试追问
+
+**给数组求和时，能否只要求最后的结果在整数范围内？** 不能。假设累加器是有符号 32 位整数，输入 `[2147483647, 1, -1]`。数学上的总和是 2147483647，但第二步就需要表示 2147483648。证明每轮都等于数学上的前缀和时，必须检查每个中间值。
 
 ## 开放题
 

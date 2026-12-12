@@ -85,7 +85,42 @@ best ← values[0]
 
 ## 多语言示例
 
-两段程序都实现修正后的规则并检查同样五组输入，成功时输出 `5 cases passed`；若把初值改回 0，全负数用例会失败。网页实验另用浏览器中的 JavaScript 版本执行这五组固定输入并显示 `best` 的变化；下面的 C++ 和 Python 3 代码是各自独立运行的示例，不是网页在编译或执行这两种语言。
+每个版本都检查上面的五组输入，预期打印 `5 cases passed`。用例从 0 编号。试着把 `best` 的初值改为 0，程序会在第 1 号用例 `[-8, -3, -5]` 停下。记下实际结果 0，再与预期的 -3 比较，就能追问 0 从何而来。网页实验使用浏览器中的 JavaScript 演示变量变化，以下程序可分别在本机运行。
+
+### C
+
+```c
+#include <stdbool.h>
+#include <stdio.h>
+
+bool max_value(const int *a, size_t n, int *result) {
+    if (n == 0) return false;
+    int best = a[0];
+    for (size_t i = 1; i < n; ++i)
+        if (a[i] > best) best = a[i];
+    *result = best;
+    return true;
+}
+
+int main(void) {
+    const int inputs[][3] = {{2, 9, 4}, {-8, -3, -5}, {-5}, {0}, {7, 7}};
+    const size_t lengths[] = {3, 3, 1, 0, 2};
+    const int expected[] = {9, -3, -5, 0, 7};
+    const bool has_value[] = {true, true, true, false, true};
+    for (int i = 0; i < 5; ++i) {
+        int actual;
+        bool found = max_value(inputs[i], lengths[i], &actual);
+        if (found != has_value[i] || (found && actual != expected[i])) {
+            fprintf(stderr, "case %d failed\n", i);
+            return 1;
+        }
+    }
+    puts("5 cases passed");
+    return 0;
+}
+```
+
+二维数组每行有 3 格，实际元素数由 `lengths` 决定。空输入对应长度 0，返回 `false` 时不读取 `actual`。`expected` 中该位置的 0 只是占位符。
 
 ### C++
 
@@ -126,7 +161,8 @@ def max_or_none(values):
     if not values:
         return None
     best = values[0]
-    for value in values[1:]:
+    for i in range(1, len(values)):
+        value = values[i]
         if value > best:
             best = value
     return best
@@ -145,7 +181,121 @@ for index, (values, expected) in enumerate(cases):
 print('5 cases passed')
 ```
 
-检查失败时保留输入、预期与实际结果，便于复现，而不只是打印“失败”。C++ 用 `std::optional<int>` 区分空输入与数字 0；Python 用 `None`。它们表达同一接口约定，不把有效结果 0 当作空值。
+用 `None` 表示无结果。比较时用 `actual != expected`，若用 `if not actual`，就会把合法结果 0 和 `None` 混在一起。
+
+### Rust
+
+```rust
+fn max_value(values: &[i32]) -> Option<i32> {
+    let (&first, rest) = values.split_first()?;
+    let mut best = first;
+    for &value in rest {
+        if value > best { best = value; }
+    }
+    Some(best)
+}
+
+fn main() {
+    let cases: [(&[i32], Option<i32>); 5] = [
+        (&[2, 9, 4], Some(9)), (&[-8, -3, -5], Some(-3)),
+        (&[-5], Some(-5)), (&[], None), (&[7, 7], Some(7)),
+    ];
+    for (i, &(values, expected)) in cases.iter().enumerate() {
+        assert_eq!(max_value(values), expected, "case {i} failed");
+    }
+    println!("5 cases passed");
+}
+```
+
+`split_first()?` 在空切片上让函数直接返回 `None`。非空时分出第一个元素和剩余切片。
+
+### Zig
+
+```zig
+const std = @import("std");
+
+fn maxValue(values: []const i32) ?i32 {
+    if (values.len == 0) return null;
+    var best: i32 = values[0];
+    for (values[1..]) |value| {
+        if (value > best) best = value;
+    }
+    return best;
+}
+
+pub fn main() !void {
+    const inputs = [_][]const i32{
+        &.{ 2, 9, 4 }, &.{ -8, -3, -5 }, &.{-5}, &.{}, &.{ 7, 7 },
+    };
+    const expected = [_]?i32{ 9, -3, -5, null, 7 };
+    for (inputs, expected, 0..) |values, want, i| {
+        if (maxValue(values) != want) {
+            std.debug.print("case {d} failed\n", .{i});
+            return error.UnexpectedResult;
+        }
+    }
+    std.debug.print("5 cases passed\n", .{});
+}
+```
+
+`?i32` 可以携带一个整数，也可以是 `null`。只在确认非空之后才取 `values[0]`。
+
+### Java
+
+```java
+import java.util.Objects;
+
+public class Main {
+    static Integer maxOrNull(int[] values) {
+        if (values.length == 0) return null;
+        int best = values[0];
+        for (int i = 1; i < values.length; ++i)
+            if (values[i] > best) best = values[i];
+        return best;
+    }
+
+    public static void main(String[] args) {
+        int[][] inputs = {{2, 9, 4}, {-8, -3, -5}, {-5}, {}, {7, 7}};
+        Integer[] expected = {9, -3, -5, null, 7};
+        for (int i = 0; i < inputs.length; ++i) {
+            Integer actual = maxOrNull(inputs[i]);
+            if (!Objects.equals(actual, expected[i])) {
+                throw new AssertionError("case " + i + " failed, got " + actual);
+            }
+        }
+        System.out.println("5 cases passed");
+    }
+}
+```
+
+`Integer` 允许 `null`。`Objects.equals` 能处理空值，并按整数值比较非空结果，避免把两个对象的引用是否相同当成测试目标。
+
+### Kotlin
+
+```kotlin
+fun maxOrNull(values: IntArray): Int? {
+    if (values.isEmpty()) return null
+    var best = values[0]
+    for (i in 1 until values.size)
+        if (values[i] > best) best = values[i]
+    return best
+}
+
+fun main() {
+    val inputs = listOf(
+        intArrayOf(2, 9, 4), intArrayOf(-8, -3, -5), intArrayOf(-5),
+        intArrayOf(), intArrayOf(7, 7)
+    )
+    val expected = listOf(9, -3, -5, null, 7)
+    for ((i, input) in inputs.withIndex()) {
+        val actual = maxOrNull(input)
+        check(actual == expected[i]) { "case $i failed, got $actual" }
+    }
+    println("5 cases passed")
+}
+```
+
+`Int?` 让空数组的返回值也有明确类型。单元素输入中，`1 until values.size` 是空区间，函数直接返回首元素。
 
 ## 测试不能替代的判断
 
