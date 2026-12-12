@@ -104,6 +104,12 @@ SQLite 员工表依次有主键、可空唯一邮箱、必填姓名、非负工�
 
 **答案：A。** `email` 可为 NULL，已有多个 NULL 不违反 SQLite 的 UNIQUE；工资 0 合法、部门 1 存在。B 复用了主键 10；C 违反非负 CHECK；D 引用了不存在的部门 99。
 
+## 面试追问
+
+**SQLite 的邮箱列只加 UNIQUE，两位员工都没填邮箱，写入两个 NULL 和两个空字符串有什么区别？** 两条 `NULL` 可以共存。空字符串是具体的文本值，第二条相同的空字符串会违反唯一约束。若邮箱必填且不能空白，除 `UNIQUE` 外还要加 `NOT NULL` 和相应的非空白检查。
+
+**SQLite 已开启外键检查，员工表的部门号引用部门主键，为什么新员工仍可能没有部门？** 如果部门号允许 `NULL`，单列外键在该值为 `NULL` 时不要求存在对应部门。加上 `NOT NULL` 才能要求每位员工都选部门，外键再负责检查这个编号确实存在。
+
 ## 参考资料
 
 - [SQLite：CREATE TABLE constraints](https://www.sqlite.org/lang_createtable.html#constraints)

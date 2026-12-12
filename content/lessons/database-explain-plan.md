@@ -84,6 +84,12 @@ SQLite 对 `SELECT student_id, score FROM scores WHERE student_id=1` 显示 `SEA
 
 **答案：A。** `SEARCH`、索引名和括号条件说明本次计划的定位方式，`COVERING` 针对本次所需列。B 把计划当测量，C 把查询相对的覆盖性质推广到所有 SELECT，D 混淆不同数据库。
 
+## 面试追问
+
+**SQLite 计划中同时出现 SCAN 和 USING COVERING INDEX，扫描和覆盖能同时成立吗？** 能。`SCAN` 说的是沿着数据源扫描，覆盖说的是能否只用索引里的信息完成查询。比如要列出全部学生编号，沿索引扫描所有编号就可以取全结果，无须为每个编号再读取表记录。
+
+**SQLite 查询按学号和分数筛选，联合索引的搜索条件只列出学号，能断定分数条件被忽略了吗？** 不能。计划里列出的搜索条件说明怎样缩小访问范围。若查询还要求分数满足某个条件，执行时仍要保证它成立，例如先定位该学生的记录，再逐条检查分数。要区分用于定位的条件和最终保留行的条件。
+
 ## 参考资料
 
 - [SQLite：EXPLAIN QUERY PLAN](https://www.sqlite.org/eqp.html)

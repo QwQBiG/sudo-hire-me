@@ -75,6 +75,12 @@ try {
 
 **答案：B。** `b.get()` 的调用接收者是 `b`，读取 `b.x` 得到 2。函数原先写在 `a` 中，不会固定 this；也没有脱离对象调用，所以 C、D 不成立。
 
+## 面试追问
+
+**JavaScript 普通方法返回 this.name。它用 bind 绑定到甲后再作为乙的方法调用，会读谁的名字？** 返回甲。`bind` 创建了一个绑定接收者的新函数，普通调用时仍使用甲。若只是把原来未绑定的方法赋给乙，再用 `乙.read()` 调用，才会从乙读取名字。
+
+**JavaScript 中，甲的普通方法返回读取 this.name 的箭头函数。调用甲的方法得到它，再用 call 传入乙，会读谁的名字？** 读取甲的名字。创建箭头函数时，外层普通方法的 `this` 是甲。箭头函数从外层取得这个绑定，之后用 `call` 指定乙并不会给箭头函数创建新的 `this`。
+
 ## 参考资料
 
 - [MDN：this](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this)

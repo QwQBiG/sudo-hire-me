@@ -71,6 +71,8 @@ LRU 只是根据过去的访问预测未来。如果未来恰好要用刚被 LRU
 
 **能举个 FIFO 缺页次数比 LRU 少的例子吗？** 从两个空页框开始，依次访问 `1, 2, 1, 3, 2`。前三次访问都在用页 1 和页 2，两种策略各缺页两次。装入页 3 时，FIFO 淘汰先装入的 1，LRU 淘汰更久没用的 2。最后再访问 2，FIFO 命中，LRU 又缺页，合计分别为 3 次和 4 次。
 
+**三个空页框依次访问 1、2、3、1，接着访问 4，FIFO 和 LRU 分别会换出哪一页？** FIFO 换出 1，因为命中不会改变进入内存的先后顺序。LRU 换出 2，最后一次访问 1 让它变成最近用过的页。两种策略此时都缺页 4 次，但留下的页已经不同。
+
 ## 参考资料
 
 - [Operating Systems: Three Easy Pieces：Replacement Policy](https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf)

@@ -62,6 +62,12 @@ ORDER BY c.id;
 
 **答案：B。** LEFT JOIN 保留一行，但该行右表订单 ID 为 NULL。
 
+## 面试追问
+
+**甲有两笔订单。只想列出下过单的客户，怎样让甲只出现一次？** 从客户表出发，用 `SELECT c.id, c.name FROM customers AS c WHERE EXISTS (SELECT 1 FROM orders AS o WHERE o.customer_id = c.id)`。对每位客户只判断有没有匹配订单。甲有两笔也只返回一行，乙没有订单就不返回。
+
+**假设甲和乙登记了相同的姓名，编号不同。甲有两单，乙没有。左连接后只按姓名分组，结果会怎样？** 两人会被合并成一组，`COUNT(o.id)` 得到 2，乙的零单记录看不出来了。把 `c.id` 也放进结果列，按 `c.id, c.name` 分组，再数非空的订单编号，才能分别看到甲 2 单、乙 0 单。
+
 ## 参考资料
 
 - [SQLite：SELECT and JOIN](https://www.sqlite.org/lang_select.html)

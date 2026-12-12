@@ -75,6 +75,12 @@ JavaScript 中 `==` 和 `===` 如何处理不同类型？比较两个内容一�
 
 **答案：B。** `a`、`b` 指向同一对象；两个 `x` 都是数值 1。`c` 是另一个对象，`===` 和 `==` 对这两个对象都不会自动做内容比较。
 
+## 面试追问
+
+**JavaScript 中 a 和 b 引用同一对象，c 引用另一对象。三者的分数都是 90，a 与 b、a 与 c 分别严格相等吗？** `a === b` 为真，因为两者还是同一个对象的引用。`a === c` 为假，虽然 `a.score === c.score` 为真。写入相同的属性值不会让两个独立对象变成同一个对象。
+
+**JavaScript 里把严格相等改成 Object.is，比较 NaN 和自身、正零和负零时结果怎样变化？** `NaN === NaN` 为假，`Object.is(NaN, NaN)` 为真。`0 === -0` 为真，`Object.is(0, -0)` 为假。选择哪种比较，取决于业务是否要区分带符号的零，以及如何处理无效数值。
+
 ## 参考资料
 
 - [MDN：Strict Equality](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality)

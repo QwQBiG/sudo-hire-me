@@ -100,6 +100,8 @@ print(hex(struct.unpack("<I", big)[0]))
 
 **为什么程序跨机器传输整数时需要约定字节序？** 如果发送方把多字节字段按一种顺序写出，接收方按另一种顺序解读，同样四个字节可能得到另一个整数。协议或文件格式明确长度和字节序，双方据此编码与解码。Python `struct` 的 `>`、`<`、`!` 就分别指定大端、小端、网络字节序（大端）；不能把默认的原生格式当成跨平台契约。[Python 官方文档：struct 字节序](https://docs.python.org/3/library/struct.html#byte-order-size-and-alignment)
 
+**从低地址起依次读到 01 00 两个十六进制字节，如何判断它代表 1 还是 256？** 单看字节无法判断。先确认这是一个 16 位无符号整数字段，再查它约定的字节序。小端把第一个字节当低位，得到 `1 + 0 × 256 = 1`。大端把第一个字节当高位，得到 `1 × 256 + 0 = 256`。
+
 ## 参考资料
 
 - [Python 官方文档：struct 的大小端与标准格式](https://docs.python.org/3/library/struct.html#byte-order-size-and-alignment)

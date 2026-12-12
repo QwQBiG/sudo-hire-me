@@ -107,6 +107,12 @@ Java 接口 `Area` 只声明 `int area()`。`Square` 实现了它，还提供 `c
 
 **答案：A。** `Area` 声明了 `area()`；变量静态类型未提供 `color()` 或 `kind()`。B、C 忽略静态类型的可见契约，D 不是这种调用语法。
 
+## 面试追问
+
+**Java 类 Square 继承 Shape 并实现 Area。接口 Area 声明了 area()，基类 Shape 没有。求面积的函数只用到这个方法，参数写 Area 还是 Shape 更合适？** 写 `Area`。只要对象承诺提供 `area()`，函数就能使用它，即使对象属于另一个类体系。若 `Shape` 只声明了颜色和种类，用这个类型作参数反而不能直接调用 `area()`。
+
+**Java 抽象类 Shape 不能直接创建实例，为什么还需要接收颜色的构造器？** 创建 `Square` 时，还要初始化这个对象中由 `Shape` 声明的字段。子类通过 `super("red")` 调用父类构造器，父类负责保存颜色，子类再设置边长。整个过程只创建一个正方形对象。
+
 ## 参考资料
 
 - [Java 语言规范：接口声明和成员](https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html)

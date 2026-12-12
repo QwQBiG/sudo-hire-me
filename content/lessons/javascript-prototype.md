@@ -72,6 +72,12 @@ JavaScript 对象自身没有某个属性时，会去哪里找？如果后来添
 
 **答案：B。** `child.x=2` 在 child 上创建自有属性，遮蔽但不修改 base 的 `x=1`。因此 D 也不成立。
 
+## 面试追问
+
+**JavaScript 原型上的 x 是 1，子对象自己的 x 值为 undefined。读取子对象的 x 会继续向上找到 1 吗？** 不会。属性查找在发现子对象自己的 `x` 时就停止，得到 `undefined`。可以用 `Object.hasOwn(child, 'x')` 确认自有属性存在，仅凭读取结果判断属性缺失会出错。
+
+**JavaScript 子对象从原型继承普通方法 describe，它返回 this.label。双方各有 label，子对象调用时读取谁的值？** 读到子对象的值。沿原型链查找决定去哪儿找到方法，而 `child.describe()` 的调用方式决定这次的 `this` 是 `child`。方法存放在原型上，也能通过接收者访问子对象自己的属性。
+
 ## 参考资料
 
 - [MDN：Inheritance and the Prototype Chain](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain)

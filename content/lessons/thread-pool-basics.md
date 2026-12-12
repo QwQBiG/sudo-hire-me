@@ -54,6 +54,12 @@ prerequisites: ["process-thread", "cpu-scheduling"]
 
 **答案：C。** 两个工位和两个排队位都已满，不能凭空容纳 E。
 
+## 面试追问
+
+**线程池有两个固定工作线程，分别执行 A 和 B。容量为 2 的先进先出等待队列里依次是 C 和 D。A 完成后该线程取走 C，这时再提交 E，会排在哪里？** 假设期间没有其他变化，队列先从 `[C, D]` 变为 `[D]`，E 可以排在 D 后面。此时 B 和 C 在执行，D 和 E 在等待。队列名额在 C 被取走时就释放了，不必等 C 做完。
+
+**同一个固定线程池只有两个工作线程，两个正在运行的任务各自向池中提交了一个子任务并阻塞等结果。队列没满，为什么也会一直卡住？** 若只有这两个线程能从队列取任务，且两个父任务都不超时退出，就没人能运行子任务。扩大等待队列也无济于事。可以把依赖改为子任务完成后再安排后续工作，让工作线程先空出来。
+
 ## 参考资料
 
 - [Java：ThreadPoolExecutor](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html)

@@ -84,6 +84,12 @@ request_id=R18 event=order.completed
 
 **答案：A。** 可传播的关联标识能把交错事件按请求串起；B 不建立对应关系，C 有安全风险，D 丢失路径上下文。
 
+## 面试追问
+
+**一分钟内有 100 个独立请求，收集到 6 条错误日志，能直接说请求失败率是 6% 吗？** 不能。同一次请求可能在多个阶段记录错误，也可能重试后成功。按请求标识关联最终结果，再用最终失败的请求数除以 100。例如六条错误都来自同一个最终失败的请求，其余全成功，失败率就是 1%。
+
+**请求在同一阶段第一次超时、重试后成功，怎样让日志既保留超时证据，又能看出最终结果？** 两次尝试共用请求标识，用 `attempt` 区分次数，为每次记录阶段、耗时和结果，再单独记录请求的最终状态。按约定可将可恢复超时记为警告，完成事件记为成功。关联请求用专门的标识，避免记录完整访问令牌。[日志字段取舍](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
+
 ## 参考资料
 
 - [OpenTelemetry：Logs Data Model](https://opentelemetry.io/docs/specs/otel/logs/data-model/)

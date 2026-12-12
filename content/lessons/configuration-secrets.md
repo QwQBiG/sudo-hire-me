@@ -60,6 +60,12 @@ prerequisites: ["ci-pipeline-basic"]
 
 **答案：A。** 已公开的凭据应视为可能被复制，必须使旧值失效。
 
+## 面试追问
+
+**前端构建时从环境变量读取服务端密钥，再把值写入浏览器脚本。源代码仓库里没有密钥，这样可靠吗？** 不可靠。构建后的脚本仍会发到用户设备。需要密钥的调用应放在受控的服务端，由服务端校验请求和权限，再使用运行时注入的密钥。浏览器只接收完成操作所需的结果。
+
+**开发、测试、生产用的是三个配置文件，但都引用同一份高权限数据库凭据，实际隔离了什么？** 只分开了配置文件，访问能力仍相同。测试程序拿到这份凭据后可能拥有超出需要的权限。应按环境和任务分开授权，让测试程序只访问测试资源，也便于单独撤销和轮换。[密钥访问控制](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
+
 ## 参考资料
 
 - [GitHub Docs：Secure use reference](https://docs.github.com/en/actions/reference/security/secure-use)

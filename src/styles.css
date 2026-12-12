@@ -491,6 +491,115 @@ a {
 .markdown h3 + .code-block {
   animation: reveal-example 0.24s ease-out;
 }
+.follow-ups {
+  counter-reset: question;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: -8px 0 22px;
+}
+.answer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: #706178;
+}
+.answer-toolbar button {
+  padding: 6px 12px;
+  border-radius: 10px;
+  color: #8f315f;
+  background: #f6e9f2;
+}
+.answer-toolbar button:hover {
+  background: #f0d9e7;
+}
+.answer-card {
+  min-width: 0;
+  border: 1px solid #e5dce9;
+  background: white;
+  border-radius: 14px;
+  transition:
+    border-color 0.22s,
+    box-shadow 0.22s;
+}
+.answer-card:is([open], :hover) {
+  border-color: #dbaac5;
+  box-shadow: 0 4px 14px #67416009;
+}
+.answer-prompt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1.75;
+  border-radius: 13px;
+  padding: 15px 18px;
+  color: #463853;
+  scroll-margin-block-start: 86px;
+  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
+}
+.answer-prompt::-webkit-details-marker {
+  display: none;
+}
+.follow-ups .answer-card {
+  counter-increment: question;
+}
+.follow-ups .answer-prompt::before {
+  content: counter(question, decimal-leading-zero);
+  align-self: flex-start;
+  border-radius: 8px;
+  color: #764985;
+  background: #f1ebf8;
+  font: 600 12px/26px var(--mono);
+  text-align: center;
+  flex: 0 0 30px;
+}
+.answer-card[open] > .answer-prompt::before {
+  background: #f9e6f0;
+  color: var(--accent);
+}
+.answer-prompt svg {
+  color: var(--accent);
+  flex: none;
+  margin-left: auto;
+  transition: transform 0.2s;
+}
+.answer-card[open] > .answer-prompt svg {
+  transform: rotate(180deg);
+}
+.answer-card[open] > .answer-prompt {
+  color: #862f59;
+  background: #fdf7fa;
+  border-radius: 13px 13px 0 0;
+}
+.answer-body {
+  border-top: 1px solid #f2e6ee;
+  padding: 14px 18px 16px;
+  color: #514459;
+  overflow-wrap: anywhere;
+  animation: reveal-example 0.24s ease-out;
+}
+.answer-body > :first-child {
+  margin-top: 0;
+}
+.answer-body > :last-child {
+  margin-bottom: 0;
+}
+@media (max-width: 540px) {
+  .answer-prompt {
+    gap: 8px;
+    padding: 13px 12px;
+  }
+  .answer-body {
+    padding: 12px;
+  }
+}
 @keyframes reveal-example {
   from {
     opacity: 0.72;

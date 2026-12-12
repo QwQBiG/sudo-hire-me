@@ -57,6 +57,12 @@ prerequisites: ["system-call", "file-descriptor", "file-system-inode"]
 
 **答案：B。** `fsync` 针对文件 fd 所见的内核修改；用户态尚未提交的 `ABC` 不在其范围内。D 还混淆文件与目录项。
 
+## 面试追问
+
+**Linux 程序用 stdio 写 ABC，数据还在用户态缓冲区。先调用 fsync，再调用 fflush，二者都成功，能保证这三个字节落盘吗？** 不能。`fsync` 执行时，内核还没收到这三个字节。后面的 `fflush` 才将它们交给底层写操作。对于已有的普通文件，应先检查 `fflush` 成功，再调用并检查 `fsync`。
+
+**Linux 上刚创建的文件已经成功执行 fsync，为什么崩溃恢复后仍要考虑能否按名字找到它？** 文件内容与目录里新增的名字分属两个对象。同步文件本身未必同步了父目录里的新目录项。如果要求重启后能按原名打开，还应按文件系统支持的方式同步父目录，并处理失败。
+
 ## 参考资料
 
 - [Linux manual：fflush(3)](https://man7.org/linux/man-pages/man3/fflush.3.html)

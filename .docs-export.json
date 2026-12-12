@@ -8,15 +8,15 @@
     },
     {
       "path": "content/lessons/api-contract-invariants.md",
-      "sha256": "cb6ee7e559411c2c94bbe9ff9d206e7127fec5746eb02ccdeed882b3f80f51ba"
+      "sha256": "1d99b6f6d9012cfae344744b9a62169dcdf536ecd3b8d47e5fdfd93858b66c6f"
     },
     {
       "path": "content/lessons/arp-local-delivery.md",
-      "sha256": "3f8d515e8965bc98aba355017bc985ff2b4e5edcd4f220bf84e3a079898f985d"
+      "sha256": "5207fd1b81adeffa26b8bfa84fb256a6ca54e80f1d8612b434cf64a53141c4a2"
     },
     {
       "path": "content/lessons/array-bounds-slices.md",
-      "sha256": "6cb13adee25b1c466b8ec70501a8c8cdde51ff88c0317d3bf81f07afb343ad86"
+      "sha256": "8e08daacd874e8538535d3fcc849fceb2b2fe15d16f7fab5325f5b6db9e7ad03"
     },
     {
       "path": "content/lessons/array-linked-list.md",
@@ -24,7 +24,7 @@
     },
     {
       "path": "content/lessons/atomic-cas-basics.md",
-      "sha256": "a22f77d8d0f612ec97abb1bf644981a8a2891cb8b667f36cd9573de708c5b7a0"
+      "sha256": "cc4faebd941f17fb926297dd5d380616509c64dc105a793c32ae58cce733be9a"
     },
     {
       "path": "content/lessons/authentication-authorization.md",
@@ -44,7 +44,7 @@
     },
     {
       "path": "content/lessons/binary-search-boundary.md",
-      "sha256": "99407f53b58449ab66e62feeb51ee131092d11ee9e37ddd2d274a95e67470d37"
+      "sha256": "fa316985938210f779571b3592f5e6e693e9fdf47818b59d5797a47817c52726"
     },
     {
       "path": "content/lessons/binary-search-tree-operations.md",
@@ -60,11 +60,11 @@
     },
     {
       "path": "content/lessons/bitwise-operations.md",
-      "sha256": "305f93306cc690cbe0635c59c18678ab6739826a88d83f83a0f0b6839e302728"
+      "sha256": "ac7d6f9abda939192fb20d1f9cd9f5009c15234cd688a439a7b297b07f281971"
     },
     {
       "path": "content/lessons/blocking-nonblocking-io.md",
-      "sha256": "64bafa8483c63a93d4be76b12b3b33602ae91fd6130776c22ceedad24a1549c4"
+      "sha256": "24bf80a31aba0ec13fb26d7df9211ac36e8d7e13c5b689d12715380607a76142"
     },
     {
       "path": "content/lessons/boundary-property-tests.md",
@@ -72,27 +72,27 @@
     },
     {
       "path": "content/lessons/branch-prediction-basic.md",
-      "sha256": "bd7ad3e5ed26fba07f360ad08d434b59119e51ed73c27bf4dc66f101430c2eaa"
+      "sha256": "17a499b3e33735898c306ff66d9a9dac5ef73fa6dfd20474cf5802c3e74e4c13"
     },
     {
       "path": "content/lessons/build-artifact-release.md",
-      "sha256": "dd5b5bcb3ab8042f85a56cb808a8456d09fd4bcc20fcf52252a7f5cea02fbff0"
+      "sha256": "7434f7b4b67804ad6c4508e4296ae5726a9583c229ec2170d3aaaf61fb4541fa"
     },
     {
       "path": "content/lessons/bulkhead-failure-isolation.md",
-      "sha256": "02213fad784c467b9e53c0182dae93fb0d5bd442107708a0a634ba81aa339e84"
+      "sha256": "69c3d59b8a252952b36217aca532fdca713f01f3916850f8fad5b51b41149804"
     },
     {
       "path": "content/lessons/c-array-pointer-decay.md",
-      "sha256": "ffd574a5596591a320cf3b2b946858b380c1c0c8b3646400ecf91eb286ac3e60"
+      "sha256": "f1f1e286f0ba58f29f212b167d9fa87f8d261e8db30ac37821009b1ebe465d73"
     },
     {
       "path": "content/lessons/c-const-pointer.md",
-      "sha256": "4a2baf7a6eb78855f9225478367212b374783b60055347473fbd4afe0c93914f"
+      "sha256": "52a11751f63b91169fc2225e87c0e70208da3b31029114ec26065c0407db84cd"
     },
     {
       "path": "content/lessons/c-malloc-free.md",
-      "sha256": "9b1fc250dedd3904172c4f2f102ce46c772841e5d56ec572e32adbe09bff94d8"
+      "sha256": "6c6cc4b6aff4e78f6504df2e2c9f000aa47f8d35a70ecae7dffba0a7a987425d"
     },
     {
       "path": "content/lessons/c-sizeof-strlen.md",
@@ -100,19 +100,19 @@
     },
     {
       "path": "content/lessons/c-static-extern.md",
-      "sha256": "3ee00d209a12798b3ac150ac27f4ebf30dbaeb13106d7b48e1780b68ae5a695f"
+      "sha256": "fda6bd19b0dedae333b580b5d247bd17e6785f8db35aa88ba5f635936ba9e0ad"
     },
     {
       "path": "content/lessons/c-string-terminator.md",
-      "sha256": "4dd2375e0c14d092bbf6ac15990de8e912859bdca989f2e67fddfa59088ffc83"
+      "sha256": "417c0b1ad9fb3cc348cc01f433f4a07f538f37bdc96a20e7e483c65ae2cbfe5c"
     },
     {
       "path": "content/lessons/c-undefined-behavior.md",
-      "sha256": "f143c628a3d906d7a28e308af68638a40a9b4f8f822a8e71ef2d4e768106e2fa"
+      "sha256": "7e5cb4ad5197a04a5ce6727f0ee46c85a3012bf2ac72fcabf7118ef74a659227"
     },
     {
       "path": "content/lessons/cache-coherence-basic.md",
-      "sha256": "1f031f782e42eba2a60fd1a184cdd9198a2bd5d898013927f68ce5524b00b9d3"
+      "sha256": "328e8507098392be4c5c789f885a1a1f244892ffec0dadeb679d6094c27a4978"
     },
     {
       "path": "content/lessons/cache-consistency-basics.md",
@@ -120,27 +120,27 @@
     },
     {
       "path": "content/lessons/cache-locality.md",
-      "sha256": "35a291ba22dd93a067810e5c0dabf88527f1ea057d726f1c7a8a4287b68b80da"
+      "sha256": "8771fb5203c85189cd29c366dbbc66ef315182bef77d32aa303dd15eda24994a"
     },
     {
       "path": "content/lessons/cache-mapping-associativity.md",
-      "sha256": "df9e6a98835734e46c02abaf7ee9ee26c2b6986c5eee7f4369a30e50892f61f5"
+      "sha256": "718712304396cb462aec3e5c0c3f924451ece44eefc16a14567cbbb2c8fbfb90"
     },
     {
       "path": "content/lessons/cache-write-through-back.md",
-      "sha256": "c585a5088f5a4575e4039f73573281bc619a7c1139759ddd74da2a2a29c26049"
+      "sha256": "da7d22ecb7877aad797812daaa83e8b38ebe1ca781af907030378781e5ef5bb0"
     },
     {
       "path": "content/lessons/callbacks-function-pointers.md",
-      "sha256": "4fa8c925503b0bd65a83af030021595cd05ad68e90a6a1f8a8d907937253dd5f"
+      "sha256": "391ddde54fe708973976aa2bca69c47ecb82b8bc257b9dc129070c0473d40b83"
     },
     {
       "path": "content/lessons/ci-pipeline-basic.md",
-      "sha256": "76b9c9f785626584c7b1d13584b9ae1ac4c292596e04248f805396d8af4df7eb"
+      "sha256": "7f68d5a77afd641115464205596ed59f62a23248d0eb93568d58d2692e70e74d"
     },
     {
       "path": "content/lessons/circuit-breaker-basics.md",
-      "sha256": "d7b13a9f77cf2ee672bb55d2fe3ceb71c37d649a068aef27fe6eeda56f063414"
+      "sha256": "49c19240a5fadcefdf05786c2059c2563e2d8b10c17f9fc771ab39b4711a6abf"
     },
     {
       "path": "content/lessons/complexity.md",
@@ -148,43 +148,43 @@
     },
     {
       "path": "content/lessons/composite-index-order.md",
-      "sha256": "734b57c16ac1b096b3706d23269694b08c0d33c691470e7c27abf5315779fc25"
+      "sha256": "d9c297577fddb0acd14dfce4aac16c49ac119bf9f848b8bf99b212666f84bff9"
     },
     {
       "path": "content/lessons/condition-variable.md",
-      "sha256": "ac3b4cebc493f0208d8025571c9ddfaca7c9523bb1dd5f4ccdaa2ccaace93e47"
+      "sha256": "eff55d8538ae778e1b73f1bb35d76ceb0cc3c03e4b681b0bd490d907553fd7c6"
     },
     {
       "path": "content/lessons/configuration-secrets.md",
-      "sha256": "cc888c3769f618d515e988690473c88a5d8ab52d13e9c38751cf9f7ec4f44829"
+      "sha256": "b3615aebc4c9840e7c0632903d93d44e7fa0cce85220c23b83fb182d547cdaf4"
     },
     {
       "path": "content/lessons/constructor-initialization.md",
-      "sha256": "cd91d537592c7dc1176d7713b1b3bc03df0d43c795c8449259107f8ab47ded0e"
+      "sha256": "5f8af385f127e3d8c130423eebe5d4dd19bb0829fff01885385ba6b0011284fc"
     },
     {
       "path": "content/lessons/context-switch.md",
-      "sha256": "30e7cd504494932851b471994589b717dde3ac40e77d1577ee3e951e6a32246b"
+      "sha256": "f45b407b9babd578bf2c6c1c53efd9212353d5b3f76b009b02aee7ff0d8edf6e"
     },
     {
       "path": "content/lessons/cookie-session-token.md",
-      "sha256": "9a09b6137fda8cb69fc226c58ec0f17982eb67ea8eb44bbbbdfbcf371c63a33e"
+      "sha256": "b5c3265285a9c77f311394dc99f3b8b4a8daeee24b757bdeb788c12570d9ea58"
     },
     {
       "path": "content/lessons/copy-on-write.md",
-      "sha256": "89f12fbf19cd713d5bdc80809056d00c46d96fd194ca8433b9d1c9d56a1f7e54"
+      "sha256": "add423ad8cf2c71f45f65c357701d0b0894cc9dfa5a7b59c795526f2fd9ceef5"
     },
     {
       "path": "content/lessons/covering-index.md",
-      "sha256": "c77142fd9d3902f27de1c929a37e0d8e380685d5c944b15a42287640d1ff48af"
+      "sha256": "2b8a5e2d3c592f041755aaa1478018e9cbe090821a19447cb9cc7fc28db1955f"
     },
     {
       "path": "content/lessons/cpp-move-semantics.md",
-      "sha256": "7f9272c7d9c8d4a9d619cfc31338111c70113d35ad5286d1114dfab8372d9ccf"
+      "sha256": "ba4e349a84ccc2606cd536f785afb5d2bd0238e3b8e09bd556180b65a953534a"
     },
     {
       "path": "content/lessons/cpp-raii.md",
-      "sha256": "1c2e4cf97ac545a2e73e59cee4c2b76dcd8539e64442a352865751e58ea4c46e"
+      "sha256": "3c25dce28c3ce3c9ee44da1505c02fc566ccc0439240bafa52bf5c6ec3faa946"
     },
     {
       "path": "content/lessons/cpp-smart-pointers.md",
@@ -200,55 +200,55 @@
     },
     {
       "path": "content/lessons/cpp-virtual-destructor.md",
-      "sha256": "ae820008c20525f38cd9ba96386871987206ef63d407bb00b604d1cde01e3946"
+      "sha256": "5080a9857d64930d69be5a15a7ac4628d293df03501d3725d1e2ea05263f0978"
     },
     {
       "path": "content/lessons/cpu-execution.md",
-      "sha256": "930f6700c3bf9ac8f0d1d311fe3187706dfad5d05ebd8c7883d60c341c34a2d2"
+      "sha256": "8ae22a8e3f65c1d87dafc37c8effc36fba2777c04ed6c5e8a19d6f3431fbc63a"
     },
     {
       "path": "content/lessons/cpu-pipeline-hazards.md",
-      "sha256": "c4dbd8a290304ad9cdc284f824f17b8b4310a1bd15443d5a8741848dbb923194"
+      "sha256": "7b6f6e0c3c6f4fc4e55c94ec6af93dc884db53ee06102e9ec4b54f907698d787"
     },
     {
       "path": "content/lessons/cpu-scheduling.md",
-      "sha256": "dc611923278a6afc51449d11d012cad643dc0ae4871dccf974b894bc592a663d"
+      "sha256": "0a3a9db86183f8fccb1ea228c623337a803af155e4a9742f554caff61dd7ada7"
     },
     {
       "path": "content/lessons/database-bplus-tree.md",
-      "sha256": "b18ec05efd1b59c08f223a9aa1799927dac2ff5748d062edbdb90e83cf87bbe2"
+      "sha256": "f35e14865aad438af3e79c4d25896558c345888a084a7f6f49db6d10eaf8538a"
     },
     {
       "path": "content/lessons/database-connection-pool.md",
-      "sha256": "c012aa203c7a13a39993fc2802ae06adc28cd08bfc989a67998df9268ec993c9"
+      "sha256": "c31f733de3eff605a19330a1f0c969f83ee73f7a9450df75fdbcc6b5d11d05b7"
     },
     {
       "path": "content/lessons/database-explain-plan.md",
-      "sha256": "e5a2ab0e53845d01b7d19d89a335f619bb2dff269e979f3d2385ca26d19857ad"
+      "sha256": "1e0b28197bb68b1ea272c04e7b196478291c298aaed3f22972ce17bc1d61c6b7"
     },
     {
       "path": "content/lessons/database-index-selectivity.md",
-      "sha256": "0683a1285fe7b353a723c9239008f3c0ae5e6da9cdcabb4c8ce627d45d656c6d"
+      "sha256": "94bf833d8882f8c6aff3b56db4f560c174d48c58e26756e5f9d50efcf9f15c44"
     },
     {
       "path": "content/lessons/database-indexes.md",
-      "sha256": "370102c8b8b8d8b1876b22c5c6bb757a9b55f939a9bbfd2c55ee559ecad493f8"
+      "sha256": "fdc743f337803cfbbd60f3222be20290d7344aa926b7c989e05f54ff6ac1b9ca"
     },
     {
       "path": "content/lessons/database-isolation.md",
-      "sha256": "780b48a7776b3a90e1998f62e3b072c4f53bf3e32a2541247b450637a1c3c9af"
+      "sha256": "61bba0f30fa3d39bbb2f57197b92275d5d9a16b235c4cddc026b788584c6673a"
     },
     {
       "path": "content/lessons/database-join-algorithms.md",
-      "sha256": "d494b126dc9f52823a832efdac62a289735bcae745649c0f5429e718457cc4fa"
+      "sha256": "017a66ddc894ca9b0f5e271196a17bb64288aa1c930bf343fc55f309d23de967"
     },
     {
       "path": "content/lessons/database-mvcc-basic.md",
-      "sha256": "15bcb29e6662b8e501d14100cdf18f4b96812993b84f64d4fa456c730d98ea93"
+      "sha256": "b44c7f19ce6bcc2c40ad742b2a9890123aac4658f50af8b9dbb5c811c63816fa"
     },
     {
       "path": "content/lessons/database-normalization.md",
-      "sha256": "556885fa376f6423d25bdd3e56841a9c514be6b37c4e0dd1677596a9fadde3d8"
+      "sha256": "775ad3c28c8c7e3ef13ad943bd238dfbaa30339581c8122886fadc550e0def41"
     },
     {
       "path": "content/lessons/database-transactions.md",
@@ -256,7 +256,7 @@
     },
     {
       "path": "content/lessons/database-write-ahead-log.md",
-      "sha256": "717c1b6e9256173a2c925414baea6f7223751d684c8187517f189dbdde5e6117"
+      "sha256": "94e40cbfce5d1da498c8ca915f56b3e1b6ad5f08ced09c38a74463f5aef498f8"
     },
     {
       "path": "content/lessons/deadlock.md",
@@ -268,19 +268,19 @@
     },
     {
       "path": "content/lessons/dependency-lockfiles.md",
-      "sha256": "a7adc5e0c89a54f8ce72f9864fd490526fee2dc1586ebcfe600882e26d6fe8aa"
+      "sha256": "4d8297ec28da2c6b5a8397c4bc22a40b11632cdf828a19f8f7fca59b996db8fd"
     },
     {
       "path": "content/lessons/deployment-rollback.md",
-      "sha256": "2eff293d21372aa3f875e79ef0816a3dd47353a11c8060c4499096530d68d815"
+      "sha256": "4709160d5e9b07618eab0d7fde353fd0628088136de7029a99d530d3886456d3"
     },
     {
       "path": "content/lessons/dma-basic.md",
-      "sha256": "b247f80121cadb933619b898c2db1222530e7c0d348e9abaae1c0ebdb484ccbd"
+      "sha256": "5963895d2e0c7b9ffa9cae08ffe1959895d943cc34060fee1d1a0699a7528b26"
     },
     {
       "path": "content/lessons/dns-cache-ttl.md",
-      "sha256": "31b88746861fd2d020dea9a70237833c792f0669f3a25993366310891cf6ab4b"
+      "sha256": "e89b9f753fca1abfb70443c18bb0b26944e155b02d96e39f98cb8c32afcc15eb"
     },
     {
       "path": "content/lessons/dns-resolution.md",
@@ -300,51 +300,51 @@
     },
     {
       "path": "content/lessons/encoding-encryption-hashing.md",
-      "sha256": "bd5cfbe1ed12c5f02e175a9c790048b16767f3d791eb91819a72dee394e1985d"
+      "sha256": "ecbc3a0b2acf5cfaea88e2cb7eb48aaa504722565317a296430aa774d2ac0e8f"
     },
     {
       "path": "content/lessons/endianness.md",
-      "sha256": "02c172735e7c69442ca5d3ddbb66392ddfe19f9a837417c0ae91da9e5e106645"
+      "sha256": "ad7829dc3967cdb3fddaaee7188c21f3037b25eebdc3ee0ff8725a31d4c5b676"
     },
     {
       "path": "content/lessons/error-handling-models.md",
-      "sha256": "c3afdf3795259a040f95c95990c755feea23a9b4ce7d4274b86c7153fb8a4f09"
+      "sha256": "5a764ee83a3c394722ce2502371ad0f4837202a138bd7cb517d6419ecaef9d08"
     },
     {
       "path": "content/lessons/file-descriptor.md",
-      "sha256": "90efaec15286a22bc018dd28867888dd911b36a4ea53c799ccc5ca2640da1acc"
+      "sha256": "135457187ea1cb2ede934d16fe9c84a1081aa0c83775328690430146462b0e56"
     },
     {
       "path": "content/lessons/file-io-buffering.md",
-      "sha256": "8ad1d8a9ddf3b6108c637cdaf6398ba7bd6dd08a1d9b18e09256e0719d48de0b"
+      "sha256": "4939c13245b0248f07e21863c7a085439c131173ab3ca6bcb9aa6abd8ea0dbba"
     },
     {
       "path": "content/lessons/file-system-inode.md",
-      "sha256": "84f967676bb6dad7a2dc78ade4cbaa5533eb07d6c3276eb23aebc7a4e9cd08db"
+      "sha256": "ef4105387bdc2432f000dc7895a257398e423868c82d42f6545b85be740deb20"
     },
     {
       "path": "content/lessons/floating-point-basics.md",
-      "sha256": "4a7153190121ceaf7456aff63bfbadb0a70ba29cab9bbc72aacdb3d90954faf6"
+      "sha256": "a0f7318b4e48c93ab63d511fb1ee049b0567e5032cbc36c51b79937f6bf87f08"
     },
     {
       "path": "content/lessons/function-arguments.md",
-      "sha256": "34aaaa62bb2a81a2d7a1fcc39805e5471423e873a68970468de28ef21c5c0a14"
+      "sha256": "fe8ea5e35a491776e156600beb7b50bd6b5c59f2826f83f0af43cfb1da140f27"
     },
     {
       "path": "content/lessons/generic-programming-basics.md",
-      "sha256": "e36a5b1ccf401087325c20d55b473b5d214136cb437d24364bb32bb4055d4823"
+      "sha256": "db9cd30ce35c083a2a8e2c1b54f77d1076bf966f2dcc47c4d00a1bb0a4c06f7a"
     },
     {
       "path": "content/lessons/git-basics.md",
-      "sha256": "ea730c22520330f6248d8e90cda60cdcf068c0a13e63408b9fb6e267ba0d7ea5"
+      "sha256": "155fb40d993c0ae9572ae8ed6bb6a85a15626a9a071cd3064ef9573ea635dcd1"
     },
     {
       "path": "content/lessons/git-branch-merge-rebase.md",
-      "sha256": "4d557e0dab898540eddbb82d2fdc379a5b5309c4cd29f62a78416b3a15037bf3"
+      "sha256": "33367e686c6a318e87e3f15a6359fd0a5ee52637b68252267ffc78d23542ab94"
     },
     {
       "path": "content/lessons/git-restore-reset-revert.md",
-      "sha256": "6983b1ccf97b490d2c8db903b709e512ba7948533c4818eb54e75720c77b0630"
+      "sha256": "bc37253f99084eeb2bf6e72cc542b0178c355767f1cd8590b28a7efacefe1b56"
     },
     {
       "path": "content/lessons/graph-bfs.md",
@@ -384,63 +384,63 @@
     },
     {
       "path": "content/lessons/http-https.md",
-      "sha256": "6258f436fe8575ad724444e2db1221ac720c7a9837524a30a672aab5fb2ec99a"
+      "sha256": "b9047db483104d10ea849cabbbc24292694ce67b02eb5feff01151c83f12e2a0"
     },
     {
       "path": "content/lessons/http-methods.md",
-      "sha256": "79355b36cc3cb269a13a63326f7fff91683e7fdf5ab49019da89a1b53049908c"
+      "sha256": "bc162d65ebfab6acd727c23af5497deacf2ca45c996ba548526a2e3ddd20ff7a"
     },
     {
       "path": "content/lessons/http-status-codes.md",
-      "sha256": "c6c5eee89b0aa4810f2121bd4601873ae180d6ffb2f0182f1514b8d9cf010fff"
+      "sha256": "36d67b020ac140e2549c2dee8442b546af3855c5fcb6bbdad9e5fb21c18bf35c"
     },
     {
       "path": "content/lessons/http1-keepalive.md",
-      "sha256": "a70497606aabfacf7bdf74feeaf9b9e6ae4654299fae6a3d230ef5ee6f9ffebb"
+      "sha256": "b0d968581a5388b6219a256add34595ee3b4801137647577d1c96099ae224a7a"
     },
     {
       "path": "content/lessons/http2-multiplexing.md",
-      "sha256": "7f5e48b158224b4f4098b15aa2bfb055101519f955c04cac2773a2b36fc523c5"
+      "sha256": "053c8a798df27dc96994576489db30021b417db2f045aba5dcbc8682c2f75d2f"
     },
     {
       "path": "content/lessons/idempotency-requests.md",
-      "sha256": "860fbe2c7cafc242ae7c421e8fd5c9329abbcb7b4e5fa1e6dbaa9c4d944e6513"
+      "sha256": "c3f23d57c8fcaea8580206bd7a0dbfc7a17fa2c883c3da13d7edcabb9488621f"
     },
     {
       "path": "content/lessons/incident-triage-postmortem.md",
-      "sha256": "9b57ecfa03719ab293b8d3980ffa001d68dbd3cc0ba6c7f9385ec72f4ead0997"
+      "sha256": "2ae97d7d193455d5327d576826b69ec88d531869bd019250c26283b07793f5a6"
     },
     {
       "path": "content/lessons/integer-overflow.md",
-      "sha256": "b832a1a5e24254d11fe621258ff7d47595709ad58a18d4dd120f95f6ed033b94"
+      "sha256": "889e3e261f90c5ec5e790af81e7b8f633e54cd83cde1edbdcb5c08fb9997648e"
     },
     {
       "path": "content/lessons/interrupt-exception-trap.md",
-      "sha256": "c49ff3c01387b86077ae55ab42ccb1d992ecab84b6010c9dbbd6aaac8be789f9"
+      "sha256": "2465cb52ca9de2c1bccca15cee12e7e37b4186bcef239fc6cf1a33aabdf35a1a"
     },
     {
       "path": "content/lessons/interrupt-vs-polling.md",
-      "sha256": "0fa1f95459d4ef8f8778a75db79e7984e173926c605dd5a0cd949ac2327aa442"
+      "sha256": "9437b250eaae2c6b502098c7154265fbe42e0e94f7762a903eb6f2303c38657d"
     },
     {
       "path": "content/lessons/io-multiplexing-readiness.md",
-      "sha256": "8f77fcba974593cb991f8952194ec5a7f9c75ced8f0057db1b3092e825a53202"
+      "sha256": "cc21f6c36c5412b5b1746cd237256132de5c9b2c303fe4f1dddf5a405f8a6a13"
     },
     {
       "path": "content/lessons/ipc-pipe.md",
-      "sha256": "aff263a9c9f11538f51b3004ba761685b8207fe6d54bf84808250c3d5d5b6294"
+      "sha256": "75d8fc9433a01dde6845f47b9dd7369ca1126d32e3d9b92d40af7545b66d3671"
     },
     {
       "path": "content/lessons/ipv4-subnet.md",
-      "sha256": "7a62df83704c6f0fca2f1ed9aba097bf3e061bef4586563777e9de60c524554d"
+      "sha256": "fff5e5868c5f4722e20c7dd9639f868e9bc13e2646e6028303646d8e3f4ef7e3"
     },
     {
       "path": "content/lessons/java-equals-hashcode.md",
-      "sha256": "a6dd8b2534e60586affc0c184735be7112fb2db30c40600688a38043c95af9c3"
+      "sha256": "2dc8e40cb61700c0cd3e18a111f70fec07ed9b9ebd575aa17740b692b4b6b1b6"
     },
     {
       "path": "content/lessons/java-gc-references.md",
-      "sha256": "680991fbbccadfa03db95cb8d2269bf7e5cbf40cd65e9c57e873d462ff384b86"
+      "sha256": "3f272787e30ecc5d629bf96266a1704e7919a2a08c863f6b132c1cdf785108e0"
     },
     {
       "path": "content/lessons/java-jvm-memory.md",
@@ -452,31 +452,31 @@
     },
     {
       "path": "content/lessons/javascript-closures.md",
-      "sha256": "ef36dc10b9c42f165fc9f2222b13cb8abd73c10bb94c042a133540470c167f49"
+      "sha256": "7aa348ff9b57fc4ccb79ff411f0b66e810fb29fb2a480d8bd170ab2b2a43eb17"
     },
     {
       "path": "content/lessons/javascript-equality.md",
-      "sha256": "936bbc95bab3c3fd6bf5acf32b75f91aae4eedbeb717fbaf2b12f0e058dfea54"
+      "sha256": "2d75b3832531b3079b31aea7f032e12c6e05cd43800c002b3e18c8f7248c3664"
     },
     {
       "path": "content/lessons/javascript-event-loop.md",
-      "sha256": "761087c51089e5f04634c3511cfb813eb9ee5a8202b29f280a2377c6560e8c10"
+      "sha256": "ce9cf947d0769cf9e1e56115108e829310cfee4252f162083de1146eccd28f84"
     },
     {
       "path": "content/lessons/javascript-prototype.md",
-      "sha256": "c97c7a5a8fa540ff8fdb6404bc928b73dbb906f0cb3fb02b12844b025e57197e"
+      "sha256": "a1fc0db3b47ad76be6947e14dd11b47b2c7358cf36f0ec35f4d19fef91abdc16"
     },
     {
       "path": "content/lessons/javascript-this.md",
-      "sha256": "24cc28810068861f6cbb8a7d2f07ffb5c727c6736d227980f40fd159ac4afbbd"
+      "sha256": "d377a894edc7b3d4fd659f7cbfae7ccddbecd7b8077d1f4539449eb813f9aa4b"
     },
     {
       "path": "content/lessons/javascript-values.md",
-      "sha256": "7b35f03416ea0674a2ee08571818eac47e80afcc575585eeaa8a15ec5c5c8a10"
+      "sha256": "a940138c67bb986537a306b5c9a51cdf47f7ed297bcb1c0b5849522be0a1fb81"
     },
     {
       "path": "content/lessons/kotlin-null-safety.md",
-      "sha256": "99e592ce1090be596b2a499131259efb9fa443a19688ec9f80f748f27ed90ab9"
+      "sha256": "bd2417c04df1993f64945d44bb7e0aec928bf3d42e10b79222ea14270a94600f"
     },
     {
       "path": "content/lessons/kotlin-val-collections.md",
@@ -484,7 +484,7 @@
     },
     {
       "path": "content/lessons/linear-search-first.md",
-      "sha256": "d09e087490a509da0344ab34f86b09bda7c07f1a4f9ff0bf8ddbc840fdb02aea"
+      "sha256": "a92ffc57f2fc37dc1d632c1cf25a1caedffc76faa8f84746c32bb4fa38df1533"
     },
     {
       "path": "content/lessons/linked-list-cycle.md",
@@ -508,7 +508,7 @@
     },
     {
       "path": "content/lessons/loop-invariants.md",
-      "sha256": "5140ac8d042b7a8b1afa96657dbe8a57852c6310b3fa78778a9d73f96e0a7f5a"
+      "sha256": "a508362ec9c19c3191fa3c495bb3e3804674b177b296fe9d8f17b35714b95cd9"
     },
     {
       "path": "content/lessons/lru-cache.md",
@@ -516,19 +516,19 @@
     },
     {
       "path": "content/lessons/mac-ip-port.md",
-      "sha256": "23caa3b62ddb8702fdd0503533a3a5b59980b7b09828bf5997668120122dcd25"
+      "sha256": "bab7cf1e3e37c1c7714607efc2b882b77cf4d3ddb9f4987b8b9c3c13f537063e"
     },
     {
       "path": "content/lessons/memory-alignment-padding.md",
-      "sha256": "3735360cf128edea39591ef3dc1316167cd68ece5f4213e355346959443d8982"
+      "sha256": "c0151ae1878ecc3d27c1337dc7822e5276d483c53055146972408052fc938fec"
     },
     {
       "path": "content/lessons/memory-hierarchy-basic.md",
-      "sha256": "b86db8813f548809896843e69288cb80322cccbf3f7a8e81ea399b4d3a6097de"
+      "sha256": "f8147bf51251a61c987ecd846b0b9d7310739165189064bfd2e8844c77106c1e"
     },
     {
       "path": "content/lessons/memory-leak-use-after-free.md",
-      "sha256": "20cd6c92eb5eaa78514ad02fc03cef27f5f3ed36595b80f02792381d06fd897e"
+      "sha256": "9cde0e7d31b9aaf0ee4f76ba6f07ae2cabb892b0b4d45f19c8e78a9c7c7b8170"
     },
     {
       "path": "content/lessons/memory-mapped-files.md",
@@ -536,11 +536,11 @@
     },
     {
       "path": "content/lessons/memory-ordering-visibility.md",
-      "sha256": "8b76102961ae785deb7b4bc15d9c20a25c4952e07e310c93f0d9f2a7b8eb03a7"
+      "sha256": "4f01157b347faa2801aecf257955d437dc0aee48f6f0c7261d757ecfe6dafe6d"
     },
     {
       "path": "content/lessons/memory-units.md",
-      "sha256": "c7a3443aa42948b6ceea10539c8723d768d21688c909d77db95b60c509f58583"
+      "sha256": "fd7bd3bf9a3c852bbebe5b6c08bfb352d7f6767eb2ce1f90b3b5dcf0d754f140"
     },
     {
       "path": "content/lessons/merge-sort.md",
@@ -548,15 +548,15 @@
     },
     {
       "path": "content/lessons/message-queue-delivery.md",
-      "sha256": "86fba1c69c71e368b519590ad4fb6ece4e3dc512d656be4bc2f378996c3412de"
+      "sha256": "d06241ed7230466bc607609738275e293e8f5b71c83b098a21f7d2493c89735e"
     },
     {
       "path": "content/lessons/metrics-tracing-basics.md",
-      "sha256": "49ddc36558f4db3f72c8132b5072ed358df80e0c613a455ba653bb06a84b1f91"
+      "sha256": "60f4910d6862c7779e83cfa04f6bf69113c7782acf8cc6b3ba0ebb43aac158b4"
     },
     {
       "path": "content/lessons/module-compile-link.md",
-      "sha256": "698d4e0dea27b7467e8be62f5b206b199ac788953c7fcbd96c9bf44cddb044cb"
+      "sha256": "d8709ad1ee7850ccaa69bb8b82314ce9584dc5cc417609746158833010588a1b"
     },
     {
       "path": "content/lessons/monotonic-stack.md",
@@ -564,27 +564,27 @@
     },
     {
       "path": "content/lessons/mutability-aliasing.md",
-      "sha256": "133838d8408d86f33529b4af66fd5f2e6ebd82023313bc604f76dc8a43f1a76c"
+      "sha256": "5da461b68b2d808a890905a7d4b613be09d6083f3c6f3aa552308558983a7466"
     },
     {
       "path": "content/lessons/mutex-vs-semaphore.md",
-      "sha256": "93cd0ce4a6cd0ae36cef54f4dedd3ee6412cb9ee8e81c5ae235e4c844ce99dd7"
+      "sha256": "17ca6d51203424fdb1bb3b57e011867fb226795b4c8d2cb856166862933d9dfb"
     },
     {
       "path": "content/lessons/nat-basic.md",
-      "sha256": "d040da812cb5491970311a5087d6c13cd1e68bb4b10326680a7a9775cbdf3753"
+      "sha256": "daa5e84f26cd046b84c524744c900980e4d5ce0a73966b0eeb0fa5f2a25e1501"
     },
     {
       "path": "content/lessons/network-layers.md",
-      "sha256": "a86ef4d2cb7fa873a29983a2b0ca443a9eb15052a7f701ecc1714a62cfccf9cb"
+      "sha256": "10581ac4aa9fa331c1d91c2879139bde8cb9c0d0aa99e51850547a5790529c5e"
     },
     {
       "path": "content/lessons/null-option-absence.md",
-      "sha256": "e456134464bcfb87d3cbec222c6925476332edb5944d6ed69745176e85d5f2ef"
+      "sha256": "e814cda37a06c6c5d79a72fea893d8a49bf18e1629a4902ec0b724c1b62ee40a"
     },
     {
       "path": "content/lessons/object-identity-equality.md",
-      "sha256": "c2e8b2042e85f849d72b01c975745d71cf7cb3ea810ea028d116c5700194123e"
+      "sha256": "4dcdb64e77e6829dff22ab11d42a6ac8d4f18e531214460e28a2588c4cae1cb1"
     },
     {
       "path": "content/lessons/oop-abstraction.md",
@@ -604,11 +604,11 @@
     },
     {
       "path": "content/lessons/oop-interface-abstract-class.md",
-      "sha256": "5622e6f41b56a125bf25df70ab7af5750209de305bbc902b5317d2530449cadc"
+      "sha256": "f94b03e363f6b245b314be9a23fcd4882f8ac569fa0a3ff2f60cc00a966d7e4c"
     },
     {
       "path": "content/lessons/oop-overloading-overriding.md",
-      "sha256": "37403a35e84c8e6d130f57290aad0d4ee415664881a8338454063e0db240f86c"
+      "sha256": "eb6b3a6108717cc7e216119165bbc922bd3b49edfc1165ed47c1d3be399842bc"
     },
     {
       "path": "content/lessons/oop-polymorphism.md",
@@ -616,7 +616,7 @@
     },
     {
       "path": "content/lessons/oop-static-instance-members.md",
-      "sha256": "228a58dfd2cd9f1e233387ab0faeab9331de0b0d6cb13b26b4c785b11c85ef0a"
+      "sha256": "c397995d5d04180737fd74472df39347660340bf1113791e058fc678cf37b014"
     },
     {
       "path": "content/lessons/open-source-contribution-story.md",
@@ -624,15 +624,15 @@
     },
     {
       "path": "content/lessons/page-replacement.md",
-      "sha256": "5c4ae3fb7eaacb433e56b129c1fdfc030e83b6eed6388093a071a3937c6f2b88"
+      "sha256": "d6410620e71c889ce19c5d9e6eab617db41c16c8bd9c6e7489104c09e64e8082"
     },
     {
       "path": "content/lessons/page-table-tlb.md",
-      "sha256": "a4b17ebc99eca2d260577469185034ab93ffdf37b59cd2466d5937c7fd9ef1b4"
+      "sha256": "4f3d82fbe0d54e49fee47b0d29a3d3c2817e5cecb1fe53f708595154b86ecfa6"
     },
     {
       "path": "content/lessons/performance-profiling-basic.md",
-      "sha256": "6846685c9136d109f26f47a0cb894c6d515f7f25f5ad7777fde86520ffbaa7ec"
+      "sha256": "9ee22217a6997d95f232c81d7c48645491c1a17a849cbdc49285dd6a29ca68e5"
     },
     {
       "path": "content/lessons/personal-contribution-evidence.md",
@@ -640,7 +640,7 @@
     },
     {
       "path": "content/lessons/pointer-reference-basics.md",
-      "sha256": "2731ce5f565043344f15865ba2176e82b5f29e0337a9f20ae1bd4ab3f3a91e6e"
+      "sha256": "8b015036bccc48cb46a792d1d95c34e80fb8aa1ec55f2949c13a2dc228fb3c91"
     },
     {
       "path": "content/lessons/prefix-sums-basic.md",
@@ -648,7 +648,7 @@
     },
     {
       "path": "content/lessons/process-state-transitions.md",
-      "sha256": "4454577bef8875672c78bf78d0995a2db44adddcebd3d14c90de4a3573520d0c"
+      "sha256": "61baeb2cf0170896342edbea93f78c8cce8baaaff6f19ac01c4c304554ebd704"
     },
     {
       "path": "content/lessons/process-thread.md",
@@ -656,15 +656,15 @@
     },
     {
       "path": "content/lessons/process-vs-thread-resources.md",
-      "sha256": "d4986fb6c406e4391a7681840160aad29e9ccd13975a1a3cc8e61a71d18bcc27"
+      "sha256": "cf6faef2b533d658dbc9072a2c9b24eb8715ee1ca54ec6cfe966f02bd777a43b"
     },
     {
       "path": "content/lessons/producer-consumer-queue.md",
-      "sha256": "ba791647e5232429548610d04f917f9dddf35a4f28f61ea010fec8a02635cb62"
+      "sha256": "3db950be5c27826855b03dbf7b1b2a3fd335ac1c624e302473c6c29be1074183"
     },
     {
       "path": "content/lessons/program-compile-run.md",
-      "sha256": "6788c1f502000e32d95363d75af69d5591bde7e74268c98ef3b0165a39fc76ce"
+      "sha256": "1eef776d97d4c80d47a0fd1ffd7206ad478a887b92a3a35c8daf8f01bbe10ae5"
     },
     {
       "path": "content/lessons/project-explanation-structure.md",
@@ -672,11 +672,11 @@
     },
     {
       "path": "content/lessons/promise-async.md",
-      "sha256": "c2b861e71e0f8754c6d9bab082006c2a28dd86a1808b379ccb327bd2b17f825a"
+      "sha256": "7eb906f29c67426749dc8ef244b13f972ffa677e542ee94d9c1a0d7455ae7ff6"
     },
     {
       "path": "content/lessons/python-gil-concurrency.md",
-      "sha256": "0a56daae06bee3be6bcb21516d2f08b6eb1b601f9544671c3b85ceb56eef4ad6"
+      "sha256": "84d654c45d7131d719291bddbe0588d5a4d55544002b965c9cdd762632c7d4a8"
     },
     {
       "path": "content/lessons/python-iterators-generators.md",
@@ -684,19 +684,19 @@
     },
     {
       "path": "content/lessons/python-mutable-default.md",
-      "sha256": "cc7f2562177537e53192a9d867771142c717fd56dab615b35c23e26ce1a3d6dc"
+      "sha256": "df7bff85e866fb113eb15fefbc69ccac07c5710271cc7050b42060c728deca41"
     },
     {
       "path": "content/lessons/quick-sort-partition.md",
-      "sha256": "0ddcd95af1601c4e3397e9dc71643b2079ee57c3c13d2bb01403a089ba9aeb24"
+      "sha256": "98be7d7db0c6347a54ad2ad89d5c19ec2325561c85950e768bc688d2415d3d7b"
     },
     {
       "path": "content/lessons/race-condition-vs-data-race.md",
-      "sha256": "ed436ec4c0c9efd8462a5cae33ddd2f7c552b36b1d50f5b7ed99f39c1a36c2d4"
+      "sha256": "bbc65ecb65d2564045f8ae93d61cb3f75c3f1031260350d755ffee1c99d7f9d8"
     },
     {
       "path": "content/lessons/rate-limiting-basics.md",
-      "sha256": "5e434040f60d3fc394079ca8eb514553a2031a274cd33115bdd720cc9eb1ce0a"
+      "sha256": "f00642ceaef674d3a5b4f5107e01204ffa0865c4d7b9e131c62ae102d891393f"
     },
     {
       "path": "content/lessons/recursion.md",
@@ -704,19 +704,19 @@
     },
     {
       "path": "content/lessons/retry-exponential-backoff.md",
-      "sha256": "fc064fc834ff5087b87687f6078d5f2e21f0d986a0636ca006054c3935830d05"
+      "sha256": "fe75031fea7a1faeb30481cd2065825219bc4440509aed4422d146fb3556e65a"
     },
     {
       "path": "content/lessons/rust-borrowing-lifetimes.md",
-      "sha256": "77782f885704c65c8ccb2c7f16a07e52268e2430e4dc56876231395f1c2c8791"
+      "sha256": "566b93e6dc0c9615fc0ecfc71e43e42c5e58ce175036991c01d24a2bf0722c1c"
     },
     {
       "path": "content/lessons/rust-ownership.md",
-      "sha256": "12cbeed2ba034dda09ba2821fe91221c71ffd48f0a632bebd39d1882cef84396"
+      "sha256": "397ffa2257fb79e0876cfdff616dfba7bd7eecdc192ae954bb588f7e9df6fa2a"
     },
     {
       "path": "content/lessons/rust-rc-arc-weak.md",
-      "sha256": "f47e49363d18f657c5167ac9087251dd210221342b7e94e360b85158716225a8"
+      "sha256": "179aa3a0bd92117a637fa74f280a831ee3399234cd8f08809375263466ac1e89"
     },
     {
       "path": "content/lessons/rust-send-sync.md",
@@ -724,7 +724,7 @@
     },
     {
       "path": "content/lessons/scheduler-starvation-priority.md",
-      "sha256": "8371e053d30615a875f0596ce645f2103f6d02a4e3f9757008a3c824d07dd4ee"
+      "sha256": "7651ebbd5708e75b23f04220587d27ea070ed7aeb92d6d971c2ba3caa3b5511c"
     },
     {
       "path": "content/lessons/self-introduction-technical.md",
@@ -732,11 +732,11 @@
     },
     {
       "path": "content/lessons/shallow-deep-copy.md",
-      "sha256": "ed08288d3a64eade9f2e9437ad374fb1219a5837ece91f915aff0533fe4bc866"
+      "sha256": "d47b014bcd060633e74f10aae8492d7fb932d3f2903c0ba85abf4b8df902033b"
     },
     {
       "path": "content/lessons/short-circuit-evaluation.md",
-      "sha256": "8ffb14398292c04d2199692642fae430bf391938e589a6c8418cf23be6a8c6e3"
+      "sha256": "b465fa677ae04a4f1f6ab5dac026f247080ddf0440948be68b8f20f60915b20d"
     },
     {
       "path": "content/lessons/sliding-window-basic.md",
@@ -748,23 +748,23 @@
     },
     {
       "path": "content/lessons/sql-basics.md",
-      "sha256": "e6f94aa7d47fb88a711af4c3f516c3ff3f2dde6308d124d7ac7682df36fa546a"
+      "sha256": "fa009a471f2b53014630cd7ead757720ae0e9035fc9d3eac0246557fa659c99e"
     },
     {
       "path": "content/lessons/sql-constraints.md",
-      "sha256": "41967584857d6a7eacb69f30e3a6358fdbc3f715ef17d8dadae928136796ddb8"
+      "sha256": "e7962d7083ac8d5eb48e929071793066e88fd160a86e4cade9da616324f9945b"
     },
     {
       "path": "content/lessons/sql-correlated-subquery.md",
-      "sha256": "789ce7e3d098e4e32df7d5dca2e991c9c98144f46555868e58394cbd047867fd"
+      "sha256": "3164ed95fbf0c5381b69408ebb4f9e03975c65edb8a54291029ea4b048c3bdf9"
     },
     {
       "path": "content/lessons/sql-count-null.md",
-      "sha256": "775faa5c1da38814de751c8b275a2bd6f61af8545dee1ad80396b44452d1cfc5"
+      "sha256": "064cf81436a4ba9082b9f05de75114a07e4b63f64d89c2298a1417367ee657c7"
     },
     {
       "path": "content/lessons/sql-exists-null.md",
-      "sha256": "ec125ef45728aebbfc66facf3047497a3b72e9d67a4d4a6259ec867a581b0f61"
+      "sha256": "a17f77a7746aef17618f0b18b165d0b8ccf25a22298fde4d8fad4cbd3b83db51"
     },
     {
       "path": "content/lessons/sql-grouping.md",
@@ -772,27 +772,27 @@
     },
     {
       "path": "content/lessons/sql-injection-parameters.md",
-      "sha256": "06a0f0243e3f245f6818f42348cb3c8790154311b86990c2220e737c38a157ec"
+      "sha256": "e517131a9abd28da48218b36878d798cc22a95a88860e186950f2033ac1ba863"
     },
     {
       "path": "content/lessons/sql-join-duplicates.md",
-      "sha256": "4047cca3513939e49cb1511b73ff3d165b5eb4afd4668c9c90e379f77faae037"
+      "sha256": "f01bd970ddb3cd0f6759fa76b46253b9c00de9a6b0beddf322a67452f8c9ab2b"
     },
     {
       "path": "content/lessons/sql-join.md",
-      "sha256": "4f7d6b3b9540950161683ac2b566dd7bb98b9800a17d8c690026fe211339cf92"
+      "sha256": "b4ba561483caedfb8b0514acfc1098892e1a58848c33f0fae0c2e317b4343482"
     },
     {
       "path": "content/lessons/sql-pagination.md",
-      "sha256": "d01cf70f79b066c72917e85f8330cfb82adcbaf833eaec0df4005195a0681c1a"
+      "sha256": "c73898d3777987fb10d1fbdb58e3f7533a0e43c8cb3d86c15e4f6ec401310193"
     },
     {
       "path": "content/lessons/sql-update-delete-safety.md",
-      "sha256": "4e0f83c4b77d7bba9ba10afcbbe234e356d587365237e1a28e24ad63e4862837"
+      "sha256": "d41b8e52267aa9727c0540ff3a34fbf5d4b9ccd5f6ca84470f67764299ccb009"
     },
     {
       "path": "content/lessons/sql-window-functions.md",
-      "sha256": "b1d3c0409602b52e92ad8175c615a6cf7e75042cc36fa73f6b96d04e6ead6024"
+      "sha256": "43e2336a42132041e37431f70676d6b6f71d6ad591dfb668c708d1d0f6c48946"
     },
     {
       "path": "content/lessons/stack-queue.md",
@@ -800,23 +800,23 @@
     },
     {
       "path": "content/lessons/stack-valid-parentheses.md",
-      "sha256": "319877651f5e6e397557a146912ad42ecfa167b8797c1939f1b8ddb91e8f503f"
+      "sha256": "f0041270ed676085df598e6b9ac556ce3305122b9fa7fcf856d36e6db699890e"
     },
     {
       "path": "content/lessons/stack-vs-heap.md",
-      "sha256": "06d2ef33947c45dc7991c9e41e325f4d36d28ab7ed370bc80c3c816c7f25878e"
+      "sha256": "82d6993877b2199866999db8292da9932e234c56a59415fcecbfdceb2166b7b4"
     },
     {
       "path": "content/lessons/string-pattern-kmp.md",
-      "sha256": "53f1a9112608687037b5b6dc94881f30ba97f5241ea94f32d8b8c229946f3977"
+      "sha256": "e2bb9643665ea9f75a2817011f30b664a4db6690e99c2b6ae8d6ce84b6a28b76"
     },
     {
       "path": "content/lessons/struct-enum-modeling.md",
-      "sha256": "6a4e599dac1846f929ca02d8eda15cf2b9475dc68f34acd3f3223269cf5040c3"
+      "sha256": "58275b442398f1ae0c3978788d8050e40c381ff57a9245006c05c2e9348d0e8b"
     },
     {
       "path": "content/lessons/structured-logging-levels.md",
-      "sha256": "fc9866ba1621afa842348793a9a5062d663b2414cfb651a014fe0e51fd07efdc"
+      "sha256": "f6a8caf358ec6f2cb62d4a77aefcc89cfc127615341c41964afb71e2d42b7a37"
     },
     {
       "path": "content/lessons/synchronization.md",
@@ -824,15 +824,15 @@
     },
     {
       "path": "content/lessons/system-call.md",
-      "sha256": "08835a8fdc93844cff31f758be8baa46302196aab5b2075ece11abb1ccc70937"
+      "sha256": "ebf7c6fb6716bfb9087d13a74557dba55d1a4c774ca296ccb4bfb89a03ef3e00"
     },
     {
       "path": "content/lessons/tcp-byte-stream-framing.md",
-      "sha256": "3e82269b575798408752995dd9bab0331307db854815dbef7a0e46c418477595"
+      "sha256": "1551af4f54377d6b7c76a643f81b0a8f4594dcc15ada437f630f20334c3a8bbe"
     },
     {
       "path": "content/lessons/tcp-close-four-way.md",
-      "sha256": "5713cb21ffd94af0b828a32f8f76d97c83427ae2be86772cb997839cb44801f5"
+      "sha256": "21712e4276e2d4db66b906de33a23acdd188dde5f01ac508894127c414b1c27f"
     },
     {
       "path": "content/lessons/tcp-connection.md",
@@ -840,7 +840,7 @@
     },
     {
       "path": "content/lessons/tcp-flow-congestion.md",
-      "sha256": "9fb01252878425e81dd79800b8d947bb5dd9efdd2b6f3fbe070d5acfc177c8b5"
+      "sha256": "b97fd86e1b985ff83bd8248f1e21bc83d3ebef4ea3ca3ed31b75a1f0a1d45887"
     },
     {
       "path": "content/lessons/tcp-reliability.md",
@@ -848,11 +848,11 @@
     },
     {
       "path": "content/lessons/tcp-retransmission-rto.md",
-      "sha256": "d4a7b83c0e689521585d010840dc2c9f5bf3e2a921ede8890bb35918397be3e1"
+      "sha256": "c6b9fff568f6975cc558f19e1b746251603d473eaeaebd9816a27653d23a32c3"
     },
     {
       "path": "content/lessons/tcp-time-wait.md",
-      "sha256": "73fb03bbaa6b5bd22fd24b1a961ce3c976fcde6a1c8ef06da97dcdd86d878ac4"
+      "sha256": "7f77c4405c435ce08173cb38c59e563bec94d83e77fc4110e941b80c6e348b80"
     },
     {
       "path": "content/lessons/tcp-udp.md",
@@ -868,19 +868,19 @@
     },
     {
       "path": "content/lessons/text-encoding-utf8.md",
-      "sha256": "5cfd7dc5da62f1f14de43d767d253ac7b3f166faf35b012d2b09dd73edad2d66"
+      "sha256": "97fa16afabf81c5ad9a120109965ffd70ab74add1e4ae38ca5147c3d14f77ad1"
     },
     {
       "path": "content/lessons/thread-pool-basics.md",
-      "sha256": "ff24a4f671ebf950d52b7e4eca8d8e1e270b4b364a9ab12218cc30ae1d10a784"
+      "sha256": "eb356c34ec5d59a06b049b1a6d180dd500f7a99da731e159168bc83b7c0f2d9d"
     },
     {
       "path": "content/lessons/timeouts-deadlines.md",
-      "sha256": "1945eb59ccc778a2b102e3f9b84a4ec0ec2cda2e13248839ac890524c4530d3a"
+      "sha256": "a338f8ba39fa0b9b33193f27de4b1548ba192870bc0817dc8720263f6a2ec2de"
     },
     {
       "path": "content/lessons/tls-handshake-basic.md",
-      "sha256": "921023d9b0d06609e3ef5a446780df693070c8a4424c33189d961819eae141e5"
+      "sha256": "873f4242d950b90e1a4aad798535c7ff4bfe8455f634cf9ef24026468ef163d6"
     },
     {
       "path": "content/lessons/topological-sort.md",
@@ -892,11 +892,11 @@
     },
     {
       "path": "content/lessons/two-pointers-basic.md",
-      "sha256": "dd8f1ab038fd52912cd6210bb3a9327e43e945592f203f8cf7a0df5bfc3ab33a"
+      "sha256": "94003bb8c5dd17282c7156dc7032c39fae4985ab1ff779a9da3560bd8e7c8f93"
     },
     {
       "path": "content/lessons/type-conversion-casting.md",
-      "sha256": "5d451fd3643bdf6be3cb4741f4da59b7bf721176ce3b5b7832a7b35435acb25c"
+      "sha256": "e83a801ce5fa300f2fda7596f111e3d11e8a843858ea94e8475dec38f2d4b836"
     },
     {
       "path": "content/lessons/union-find-basic.md",
@@ -904,7 +904,7 @@
     },
     {
       "path": "content/lessons/unit-integration-e2e-tests.md",
-      "sha256": "54f39ea00ec8e1e5407aaf9425da319dddd92aa38ea9a9e17d5f8e6d7026a79e"
+      "sha256": "ad43c44cbd947502318c0989c2cb86d623c3880aa6e733b54e816797ec745fac"
     },
     {
       "path": "content/lessons/unknown-question-reasoning.md",
@@ -912,11 +912,11 @@
     },
     {
       "path": "content/lessons/user-kernel-mode.md",
-      "sha256": "be35329cf92f1d747af2de56220f38ffe0908acbd4068672b20da08cdf42ed76"
+      "sha256": "60d1e79acd3c7b04b95c7a762b389e2c1157a5fc0781067eb8896d16c073e84a"
     },
     {
       "path": "content/lessons/variable-scope-lifetime.md",
-      "sha256": "7f291834afd8b35b867fa4ea22872b466da4ae98ac9e45bf4d545c1ef7a0c4c7"
+      "sha256": "7ba5b3928d49e400013ef7d72dea2df06653240375c233e95025c8fce28cbf63"
     },
     {
       "path": "content/lessons/virtual-memory.md",
@@ -928,11 +928,11 @@
     },
     {
       "path": "content/lessons/zig-comptime-basics.md",
-      "sha256": "18862b65c393bc5a0e9ddb7e1a89991f49d06f9dc62bbd53c39a476c58b18fb9"
+      "sha256": "ecd64252c74b5ac472a6fb777c35ee5287d841c7af59c891d4cc7a2052521168"
     },
     {
       "path": "content/lessons/zig-error-union-defer.md",
-      "sha256": "08828d6481d0582376d25553468b2e088842c1f13b5d59fad212ea74b31a1967"
+      "sha256": "588cd9b09ea4030cb090fb6f7deeced657f23d71e220df85f6c39c85e1a35ebb"
     },
     {
       "path": "docs/CATALOG.md",

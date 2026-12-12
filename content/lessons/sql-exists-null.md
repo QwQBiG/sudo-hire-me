@@ -101,6 +101,12 @@ SQL 的逻辑结果除了 TRUE 和 FALSE，还有 UNKNOWN。`NULL` 表示未知�
 
 **答案：C。** 3 与 1 不相等，但与 NULL 比较无法判定，最终条件不是 TRUE，`WHERE` 会过滤。B 即便假设为 FALSE，也不可能“保留行”；D 不符合 SQLite 语法。
 
+## 面试追问
+
+**SQLite 中，1 和 3 分别做 NOT IN (1, NULL)，两行都没被 WHERE 留下，条件的值一样吗？** 不一样。1 已经匹配到 1，所以否定后为假。3 跟 1 不等，但跟 `NULL` 的比较结果未知，否定后仍未知。`WHERE` 只保留真，所以两个结果都被排除。
+
+**子查询只返回一行，内容是 NULL，EXISTS 能成立吗？如果改成零行呢？** 返回一行就成立，`EXISTS` 只判断是否有行。零行才为假。查某个学生是否有成绩时，要在子查询中按学号关联，否则任何一条成绩都可能让全班通过这个判断。
+
 ## 参考资料
 
 - [SQLite 官方文档：SQL Language Expressions](https://www.sqlite.org/lang_expr.html)

@@ -83,6 +83,12 @@ Java 中 `String a = new String("go"); String b = new String("go");`，哪项正
 
 **答案：B。** 两次 `new` 创建不同对象；String 的 `equals` 比较字符序列。A、C 混淆身份与内容，D 与非空对象比较不符。
 
+## 面试追问
+
+**Java 的两个字符串变量都可能为 null。直接调用 a.equals(b) 和使用 Objects.equals(a, b) 有什么差别？** 如果 `a` 为 `null`，直接调用会抛出 `NullPointerException`。`Objects.equals` 在两者都为 `null` 时返回 `true`，只有一个为 `null` 时返回 `false`，两个字符串都非空引用时按内容判断。
+
+**两个 Java 对象的 hashCode 相同，就能跳过 equals 判定它们相等吗？** 不能。两个不同对象可能发生哈希碰撞。举例说，一个类让所有实例的 `hashCode` 都返回 `1`，却沿用 `Object.equals` 按身份比较。两个独立实例就有相同的哈希值，比较仍为假。
+
 ## 参考资料
 
 - [Java 语言规范：引用相等运算符](https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.21.3)

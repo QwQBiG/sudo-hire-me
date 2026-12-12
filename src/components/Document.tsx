@@ -1,10 +1,11 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import {
   ArrowDown,
   ArrowLeft,
   ArrowRight,
   Bookmark,
+  ChevronDown,
   Clock3,
   Download,
   RotateCcw,
@@ -13,6 +14,7 @@ import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { CodeBlock } from './CodeBlock';
 import { exampleSection, readingBody } from '../domain/examples.mjs';
+import { remarkAnswers } from '../domain/answers.mjs';
 import type { DocumentSummary, LessonProgress } from '../types';
 
 const preference = 'sudo-hire-me-docs:example-language';
@@ -42,6 +44,55 @@ const ReadingCode: Components['pre'] = ({ children, node }) => {
     </CodeBlock>
   );
 };
+
+const AnswerSection: Components['section'] = ({ children, node, ...props }) => {
+  const root = useRef<HTMLElement>(null);
+  const [expanded, setExpanded] = useState(0);
+  const count =
+    node?.children.filter((child) => child.type === 'element' && child.tagName === 'details')
+      .length ?? 0;
+  useEffect(() => {
+    const group = root.current;
+    if (!group) return;
+    // Native toggle events also cover keyboard activation and find-in-page.
+    const sync = () => setExpanded(group.querySelectorAll(':scope > details[open]').length);
+    group.addEventListener('toggle', sync, true);
+    sync();
+    return () => group.removeEventListener('toggle', sync, true);
+  }, [count]);
+  if (props.className !== 'follow-ups') return <section {...props}>{children}</section>;
+  const allOpen = expanded === count;
+  return (
+    <section {...props} ref={root} aria-label="追问练习">
+      <div className="answer-toolbar">
+        <span>
+          已展开 {expanded} / {count}
+        </span>
+        <button
+          type="button"
+          onClick={() => {
+            root.current
+              ?.querySelectorAll<HTMLDetailsElement>(':scope > details')
+              .forEach((item) => {
+                item.open = !allOpen;
+              });
+            setExpanded(allOpen ? 0 : count);
+          }}
+        >
+          {allOpen ? '收起全部回答' : '展开全部回答'}
+        </button>
+      </div>
+      {children}
+    </section>
+  );
+};
+
+const AnswerPrompt: Components['summary'] = ({ children, node: _node, ...props }) => (
+  <summary {...props}>
+    <span>{children}</span>
+    <ChevronDown size={17} aria-hidden="true" />
+  </summary>
+);
 
 export function Document({
   document,
@@ -208,7 +259,7 @@ export function Document({
           <div className="markdown">
             <ExampleControls.Provider value={{ id: examples?.id, buttons }}>
               <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
+                remarkPlugins={[remarkGfm, remarkAnswers]}
                 skipHtml
                 components={{
                   h1: ({ children, node }) =>
@@ -217,6 +268,8 @@ export function Document({
                       <h2>{children}</h2>
                     ),
                   pre: ReadingCode,
+                  section: AnswerSection,
+                  summary: AnswerPrompt,
                   table: ({ node: _node, ...props }) => (
                     <div className="table-scroll">
                       <table {...props} />

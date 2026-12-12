@@ -66,6 +66,8 @@ prerequisites: ["structured-logging-levels", "deployment-rollback"]
 
 **切走线上流量后，错误率立刻变成 0，能宣布恢复吗？** 如果请求量也同时归零，错误率无法证明用户已经能下单。要检查流量是否到达可用实例，再核对下单成功数、延迟和订单状态。
 
+**回滚版本后故障消失，复盘时能把根因直接写成新版本有问题吗？** 回滚有效是线索。回滚还可能伴随进程重启、配置恢复或流量切换。先把变更时间、异常请求和恢复动作对齐，再用同样的输入和配置对比两个版本，找出具体差异。暂时无法复现的部分标成待验证。
+
 ## 参考资料
 
 - [Google SRE：Postmortem Culture](https://sre.google/workbook/postmortem-culture/)

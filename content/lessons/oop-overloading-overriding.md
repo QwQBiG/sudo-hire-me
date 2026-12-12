@@ -94,6 +94,12 @@ Java 中 `Base.show(Number)` 返回 `"Base Number"`。`Child` 重写它并返回
 
 **答案：B。** 编译期只能选 `Base` 可见的 `show(Number)`，运行期调用 `Child` 对该签名的重写实现。A 忽略重写；C 把子类新增重载当成 Base 引用可见；D 忽略继承类型关系。
 
+## 面试追问
+
+**Java 类 Child 同时提供 show(Number) 和 show(Integer)。用 Child 类型的变量调用，实参声明为 Number，实际保存 Integer 对象，会选哪个签名？** 编译时选 `show(Number)`。编译器依据实参表达式的静态类型 `Number` 选择重载，不能假定它总能当作 `Integer` 传入。运行时只会为已选定的签名寻找对应实现。
+
+**Java 父类只有可重写的 show(Number)，子类没有实现其他接口，新写 show(Integer) 并加上 @Override，能通过编译吗？** 不能。参数从 `Number` 变成了 `Integer`，方法签名发生变化，编译器找不到对应的父类方法可供重写。去掉注解可保留这个重载。要替换原有实现，应把参数类型也写成 `Number`。
+
 ## 参考资料
 
 - [Java 语言规范：方法签名、重写与重载](https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.4)

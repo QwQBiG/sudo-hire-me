@@ -28,6 +28,7 @@ export const publicFiles = new Set([
   'src/hooks/useProgress.ts',
   'src/domain/progress.mjs',
   'src/domain/examples.mjs',
+  'src/domain/answers.mjs',
   'src/components/Catalog.tsx',
   'src/components/Document.tsx',
   'src/components/CodeBlock.tsx',

@@ -64,6 +64,12 @@ int main() {
 
 **答案：C。** `std::move` 的转换加引用绑定没有创建新的 `unique_ptr`。A、D 把转换误当移动构造；B 违反独占所有权。
 
+## 面试追问
+
+**C++ 中两个不同的 unique_ptr 分别持有整数 7 和 9。把持有 7 的 p 移动赋值给持有 9 的 q，旧的 9 怎么办？** 假设两者都是使用默认删除器的 `std::unique_ptr<int>`。执行 `q = std::move(p)` 时，`q` 原先管理的对象被释放，随后由 `q` 独占原来的 7，`p` 变空。这里是给已有对象赋值，要处理它原有的资源。[移动赋值的约定](https://eel.is/c++draft/unique.ptr.single.asgn)
+
+**C++ 中把非空 unique_ptr 从 p 移到 q 以后，又从 p 移动构造 r，r 能拿到同一个资源吗？** 拿不到。第一次转移后 `p` 已经为空，第二次移动构造得到的 `r` 也是空指针，原资源仍由 `q` 持有。空的智能指针可以参与移动，不能直接解引用它。
+
 ## 参考资料
 
 - [C++ working draft：`std::move`](https://eel.is/c++draft/forward)

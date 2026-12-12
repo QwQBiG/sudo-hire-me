@@ -59,6 +59,12 @@ prerequisites: ["http-https", "tcp-connection"]
 
 **答案：A。** 密钥协商解决保密通信的材料，不会单独保证对端身份；B、C、D 与证书身份核验无关。
 
+## 面试追问
+
+**访问 api.example.com 时，服务器证书链可信，却只覆盖 other.example.com。TLS 已经协商出密钥了，能接受这个站点吗？** 正常的 HTTPS 客户端应拒绝这次连接。证书链验证通过说明证书可以追溯到受信任的签发者，服务名检查还要确认它覆盖 `api.example.com`。能与对方加密通信，并不能补上身份不匹配的问题。
+
+**TLS 1.3 首次证书握手中，服务器已经发送了证书，为什么还要发 CertificateVerify？** 证书包含公钥和相应身份信息，证书本身可以公开。`CertificateVerify` 包含服务器用对应私钥对本次握手相关内容所作的签名。客户端用证书中的公钥验签，就能检查参与这次握手的一方是否持有相应的私钥。
+
 ## 参考资料
 
 - [RFC 8446：The Transport Layer Security (TLS) Protocol Version 1.3](https://www.rfc-editor.org/rfc/rfc8446.html)

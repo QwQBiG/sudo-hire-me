@@ -43,6 +43,12 @@ prerequisites: ["condition-variable", "thread-pool-basics"]
 
 **答案：B。** FIFO 先取 A，B 留在队列；尚未成功入队的 C 不会自动出现。
 
+## 面试追问
+
+**容量为 2 的先进先出队列里已有 A、B，生产者在等空位放 C。消费者刚取走 A，还没处理完，C 能入队吗？** 只要没有其他生产者先占用空位，C 就有机会入队，队列变为 `[B, C]`。取走 A 已经腾出一格。容量限制的是队列里等待的数量，正在处理的 A 要另外计算。
+
+**先进先出队列里依次放入 A、B，两名消费者先后取走 A、B，能保证 A 先处理完吗？** 不能。先进先出约束的是取走任务的顺序。假如 A 从第 0 毫秒开始，处理 20 毫秒，B 从第 1 毫秒开始，只用 2 毫秒，B 在第 3 毫秒就完成了。如果输出也必须有序，可以按入队顺序编号，暂存先完成的结果，等前面的任务完成后再按编号交付。
+
 ## 参考资料
 
 - [Java：BlockingQueue](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/BlockingQueue.html)
