@@ -127,6 +127,10 @@ print(dp[m][n], ''.join(reversed(answer)))  # 2 AB
 
 **答案：B。** 子序列可跳字符，最优序列可能不唯一；A、C、D 均与定义或回溯方法相矛盾。
 
+## 开放题
+
+什么是两个字符串的最长公共子序列，怎样求出它的长度，若还要输出一个具体序列该保留哪些信息？
+
 ## 参考资料
 
 - [MIT 6.006：Longest Common Subsequence 课程资料](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2008/resources/lec20/)

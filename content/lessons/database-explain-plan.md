@@ -69,6 +69,10 @@ SQLite 的计划结果常包含 `id`、`parent`、`notused`、`detail`。初学�
 - **“USING COVERING INDEX 意味着表里所有列都进了索引。”** 它只说明当前查询所需列可从索引获得。
 - **“一份 SQLite 计划可以证明 MySQL 也一样执行。”** 数据库产品和版本的计划语义不能直接迁移。
 
+## 开放题
+
+在 SQLite 中，怎样从查询计划看出一条 SQL 扫描了哪些数据、用到了哪些索引？只看到 SCAN 或 SEARCH 就能判断哪条查询更快吗？
+
 ## 选择题
 
 SQLite 对 `SELECT student_id, score FROM scores WHERE student_id=1` 显示 `SEARCH scores USING COVERING INDEX idx_scores_student_score (student_id=?)`。哪个解读最准确？

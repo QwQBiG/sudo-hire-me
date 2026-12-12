@@ -56,7 +56,8 @@ public class Main {
 
 | 决策所需信息 | 本例数据 |
 | --- | --- |
-| 调用表达式的静态类型 | `Animal` |
+| 接收者表达式 `pet` 的静态类型 | `Animal` |
+| 调用表达式 `pet.speak()` 的返回类型 | `String` |
 | 实际接收对象类型 | `Dog` |
 | 编译期确认的方法签名 | `speak()` |
 | 运行期使用的重写实现 | `Dog.speak()` |
@@ -85,7 +86,7 @@ Java 多态调用要分两步：静态类型先决定某个方法名、参数列
 
 ## 其他语言的边界
 
-C++ 需要把基类方法声明为 `virtual`，经适当的基类指针或引用调用时才按动态对象类型使用重写实现；不能直接照搬 Java “普通实例方法默认虚调用”的结论。Rust 可以用 trait 对象进行动态分发，Zig 可显式组织函数指针与数据，但它们没有 Java 类继承的同一套语义。Kotlin 类及成员默认 `final`，需要显式 `open` 才可重写。[C++ 标准草案：虚函数](https://eel.is/c++draft/class.virtual)、[Rust 官方教材：trait 对象](https://doc.rust-lang.org/book/ch18-02-trait-objects.html)、[Kotlin 官方文档：继承](https://kotlinlang.org/docs/inheritance.html)
+C++ 中通过基类指针或引用调用虚函数，可以根据对象的动态类型选择重写实现。基类用 `virtual` 声明虚函数后，派生类的重写仍是虚函数。Rust 可以用 trait 对象进行动态分发，Zig 可显式组织函数指针与数据。Kotlin 普通类和新声明的普通成员默认是 `final`，可用 `open` 开放继承和重写，已用 `override` 重写的成员默认可继续重写。[C++ 标准草案：虚函数](https://eel.is/c++draft/class.virtual)、[Rust 官方教材：trait 对象](https://doc.rust-lang.org/book/ch18-02-trait-objects.html)、[Kotlin 官方文档：继承](https://kotlinlang.org/docs/inheritance.html)
 
 ## 常见错误
 
@@ -94,9 +95,13 @@ C++ 需要把基类方法声明为 `virtual`，经适当的基类指针或引用
 - **“重载和重写都只是同名函数。”** 重写要求对应父类方法签名；重载通过不同参数列表区分，决策阶段也不同。
 - **“Java 的 static 方法也能 override。”** 同名静态方法涉及隐藏（Hiding），不是普通实例方法的重写与动态派发。
 
+## 开放题
+
+Java 中 `Animal pet = new Dog()`，子类重写了 `speak()`。调用 `pet.speak()` 和在两个静态重载 `feed(Animal)`、`feed(Dog)` 中调用 `feed(pet)`，各会选谁，为什么？
+
 ## 选择题
 
-在本课给出的 Java 类与重载定义下，执行 `Animal pet = new Dog();`，依次调用 `pet.speak()` 与 `feed(pet)`，哪项是预期结果？
+Java 中 `Animal.speak()` 返回“动物叫声”，`Dog` 重写后返回“汪”。另有静态重载 `feed(Animal)` 和 `feed(Dog)`，各返回自己的签名。执行 `Animal pet = new Dog();`，依次调用 `pet.speak()` 与 `feed(pet)`，哪项是预期结果？
 
 - A. `动物叫声`、`feed(Animal)`
 - B. `汪`、`feed(Dog)`
@@ -107,11 +112,14 @@ C++ 需要把基类方法声明为 `virtual`，经适当的基类指针或引用
 
 ## 面试追问
 
-**能否只凭对象的实际类型预测某个调用会选哪个重载？** 不能。还要看调用点的实参静态类型、可用候选方法与语言的重载解析规则；动态对象类型负责的是已经选定签名之后、可重写实例方法的具体实现选择。
+**同一个对象换个变量名，Java 会选另一个重载吗？** 只换名字不会，改变变量的声明类型可能会。写下 `Dog dog = new Dog(); Animal pet = dog;`，两个变量指向同一个对象。在本课的重载中，`feed(dog)` 选 `feed(Dog)`，`feed(pet)` 选 `feed(Animal)`。编译器根据实参的静态类型和可用的候选方法选签名。至于 `dog.speak()` 和 `pet.speak()`，接收者都是同一个对象，两次都会执行 `Dog.speak()`。
+
+**明明写了 `Animal pet = new Dog()`，为什么不能直接调用只有 `Dog` 才有的 `fetchBall()`？** 编译器先检查 `Animal` 有没有提供这个方法。如果没有，`pet.fetchBall()` 就无法通过编译。运行时派发只能为已经选定的方法寻找重写实现。如果业务确实需要这项能力，我会先用 `if (pet instanceof Dog dog)` 确认类型，再在分支里调用 `dog.fetchBall()`。这里用的是 Java 21 语法，并假设该方法可访问。
 
 ## 参考资料
 
 - [Java 语言规范：编译期重载解析与运行期方法调用](https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.12)
+- [Java 语言规范：instanceof 的类型比较与模式匹配](https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.20.2)
 - [C++ 标准草案：虚函数与重写](https://eel.is/c++draft/class.virtual)
 - [Rust 官方教材：trait 对象的动态分发](https://doc.rust-lang.org/book/ch18-02-trait-objects.html)
 - [Kotlin 官方文档：open 与 override](https://kotlinlang.org/docs/inheritance.html)

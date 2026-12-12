@@ -39,11 +39,17 @@ fun main() {
 
 ## 面试追问
 
-只读 API 有用吗？有，它减少接收者可执行的操作，表达不通过此接口修改集合的意图。但需要稳定快照、跨线程分享或持久化数据结构时，应单独设计复制和同步策略。不能为了证明某具体 List 实现可变而强制转换后随意修改：接口承诺、运行时实现与平台可能不同。数据类（Data Class）的 copy 也通常是属性级浅复制，不自动递归复制全部集合与元素。
+**Kotlin 的 `List` 可能通过别名被修改，为什么还要把函数参数写成 `List` 而非 `MutableList`？** 只需要遍历时，`List` 已提供足够的操作，接收者不能直接调用 `add`。这表达了函数只需要读取集合的意图。若还需要稳定的列表结构，就要获取快照。跨线程共享时，获取快照本身也需遵守同步约定。
+
+**Kotlin 数据类在主构造器中声明 `val tags: MutableList<String>`，调用默认的 `copy()` 能隔离标签修改吗？** 不能。数据类（Data Class）的 `copy()` 默认做浅复制，两个对象的 `tags` 仍指向同一列表。要分开增删标签，可在复制时显式传入 `tags = original.tags.toMutableList()`。
+
+## 开放题
+
+Kotlin 的 `val` 变量类型是 `List`，为何仍可能看到列表内容改变？`toList()` 对嵌套的可变对象能隔离到哪一层？
 
 ## 选择题
 
-val source 是 MutableList，val view: List 指向 source，source.add(3) 后？
+Kotlin 中先声明 `val source = mutableListOf(1, 2)` 和 `val view: List<Int> = source`，再执行 `source.add(3)`。下列哪项正确？
 
 A. 编译失败，因为 source 是 val
 
@@ -58,3 +64,4 @@ D. Kotlin 自动深拷贝集合
 ## 参考
 
 - [Kotlin 官方：集合概览](https://kotlinlang.org/docs/collections-overview.html)
+- [Kotlin 官方：数据类的复制](https://kotlinlang.org/docs/data-classes.html#copying)

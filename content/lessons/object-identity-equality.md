@@ -68,6 +68,10 @@ Python 以 `is` 比较身份、以 `==` 调用相等语义；Java 的 `==` 对**
 - **“`equals` 总是比较所有字段。”** 具体相等规则由类型实现；`Object` 默认按身份。
 - **“哈希值相同就等于对象相等。”** 不同对象可产生哈希碰撞。
 
+## 开放题
+
+Java 里两次执行 `new String("go")` 后，用 `==` 和 `equals` 比较分别得到什么？这个结论能推广到所有类吗？
+
 ## 选择题
 
 Java 中 `String a = new String("go"); String b = new String("go");`，哪项正确？

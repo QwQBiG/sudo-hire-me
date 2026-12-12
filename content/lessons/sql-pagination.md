@@ -14,7 +14,18 @@ prerequisites: ["sql-basics", "sql-grouping"]
 
 ## 面试回答
 
-SQL 查询只有写出 `ORDER BY` 才能要求特定输出顺序；分页时应让排序键足以确定每行的相对位置，例如分数降序后再按唯一记录编号升序。`LIMIT n OFFSET m` 在已排序结果中跳过 m 行再取 n 行，但深分页可能需要处理许多先前行，而且数据在两次请求间插入或删除会导致重复、遗漏。游标分页（Keyset Pagination）用上一页末行的排序键继续查询，适合按稳定排序向后翻页；它也不是数据库快照的一般替代品。[SQLite 官方文档：SELECT](https://www.sqlite.org/lang_select.html)
+同分时只按分数排序，先后没有保证。我会用稳定且唯一的记录编号打破平局。即使顺序已确定，第一页之后若有更高分插到最前面，再跳过固定行数，上一页末行就可能重复。若前面的行被删除，后面的行又可能被跳过。
+
+假设分数非空，上一页最后一行是 80 分、编号 17。下一页应包含同为 80 分且编号更大的行，以及所有更低分的行。
+
+```sql
+SELECT id, score FROM grades
+WHERE (score = 80 AND id > 17) OR score < 80
+ORDER BY score DESC, id ASC
+LIMIT 20;
+```
+
+这种游标分页（Keyset Pagination）按排序键继续查。若分数本身变化，记录仍可能跨过游标。要精确复现同一份榜单，还需稳定的数据快照。[SQLite 排序规则](https://www.sqlite.org/lang_select.html#the_order_by_clause)
 
 ## 同分时为什么需要第二个键
 
@@ -57,6 +68,10 @@ LIMIT 2 OFFSET 2;
 - **“LIMIT 自带固定顺序。”** LIMIT 只限制行数，不能替代 ORDER BY。
 - **“ORDER BY score 就足够稳定分页。”** 分数并列时还需要唯一的破平局键。
 - **“游标分页彻底解决并发更新问题。”** 它减轻 OFFSET 的位移问题，但排序键变动或跨请求快照差异仍须处理。
+
+## 开放题
+
+成绩榜按分数从高到低分页，同分的人很多，翻页期间还会插入新成绩。为什么有人会重复出现或被漏掉，你会怎样设计排序和翻页条件？
 
 ## 选择题
 

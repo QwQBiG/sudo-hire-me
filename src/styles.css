@@ -427,13 +427,54 @@ a {
 .document-actions input {
   accent-color: var(--accent);
 }
+.reading-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.reading-links button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 13px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+  color: #62536f;
+}
+.reading-links button:first-child,
+.reading-links button:hover {
+  color: #903359;
+  background: var(--soft);
+  border-color: #e8c5d7;
+}
+.reading-links button svg {
+  transition: transform 0.2s ease;
+}
+.reading-links button:is(:hover, :focus-visible) svg {
+  transform: translateY(2px);
+}
 .markdown {
   font-size: 15px;
   line-height: 1.95;
   overflow-wrap: break-word;
 }
-.markdown h1 {
-  font-size: 25px;
+.markdown > h2:first-child {
+  margin-top: 0;
+}
+.markdown :is(h2, h3):focus {
+  color: var(--accent);
+  border-bottom-color: #dc97bc;
+  animation: highlight-section 0.55s ease-out;
+}
+@keyframes highlight-section {
+  from {
+    background: var(--soft);
+    transform: translateY(4px);
+  }
 }
 .markdown h2 {
   font-size: 21px;
@@ -794,6 +835,14 @@ footer {
   }
 }
 @media (max-width: 540px) {
+  .reading-links {
+    gap: 5px;
+  }
+  .reading-links button {
+    gap: 2px;
+    padding: 9px 7px;
+    font-size: 12px;
+  }
   .main {
     padding: 24px 18px;
   }

@@ -92,6 +92,10 @@ public class Main {
 
 Java 的 `==` 比较引用身份，`equals` 定义对象的逻辑相等。覆写 `equals` 时通常必须配套覆写 `hashCode`，保持“相等对象哈希相同”；不同对象哈希相同则只是碰撞，仍要用 `equals` 分辨。`HashSet`、`HashMap` 依赖这组契约，用作键的字段最好不可变。
 
+## 开放题
+
+两个 Java 对象按业务定义相等，放进 `HashSet` 时为什么还要关心 `hashCode`？如果哈希值相同就能判定相等吗？
+
 ## 选择题
 
 对 Java 的 `equals` 与 `hashCode`，哪项是必须满足的契约？

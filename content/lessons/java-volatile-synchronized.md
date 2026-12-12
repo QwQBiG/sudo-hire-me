@@ -14,7 +14,7 @@ prerequisites: ["memory-ordering-visibility", "atomic-cas-basics"]
 
 ## 面试回答
 
-Java 内存模型（Java Memory Model，JMM）中，volatile 写与同一变量后续 volatile 读建立相应同步关系，可用 happens-before 解释可见性与排序保证；但 `count++` 是读、计算、写的复合操作，不因 count 声明 volatile 就整体原子。synchronized 对同一监视器（Monitor）的临界区提供互斥，并通过解锁与后续加锁建立可见性关系。简单计数可以用 AtomicInteger.incrementAndGet；多个字段的不变量仍需保护整体，而不是把每个字段分别声明 volatile。
+在 Java 内存模型（Java Memory Model，JMM）里，写入 `volatile` 变量与随后读取同一变量之间建立先行发生（happens-before）关系。但 `count++` 包含读、加一、写回。两个线程可能都读到 0，再各自写入 1，结果少加一次。两边用 `synchronized` 锁住同一个监视器（Monitor），把整个递增放进临界区，就能互斥并保证前一次更新可见。只操作一个计数器时，也可用 `AtomicInteger` 的 `incrementAndGet()` 一次原子地完成递增。
 
 ## 最小丢失更新轨迹
 
@@ -61,11 +61,17 @@ class Main {
 
 ## 面试追问
 
-volatile 引用是否保护整个对象？它使引用本身的读写遵守对应规则，不让对象以后所有字段更新都自动同步。“永远从主内存读写”只是粗糙记忆句，不是 JMM 对缓存与寄存器的具体硬件承诺。synchronized 也不是“只管可见性”，同一锁的互斥很关键；如果两个线程各用不同锁，不能保护同一个临界区协议。
+**Java 中把对象引用声明为 `volatile`，后续每次修改对象字段都会自动对其他线程可见吗？** 不会。假设线程 A 先初始化对象，再把它赋给 `volatile` 引用，线程 B 读到这次发布的引用，就能看到发布前的初始化结果。A 之后再写普通字段，若没有新的同步，B 并不会因为引用曾经发布过就自动看到这次更新。
+
+**两个 Java 线程分别拿不同的锁执行同一个共享变量的 `count++`，能防止丢失更新吗？** 不能。两个线程可以同时进入各自的临界区，读到相同的旧值。用 `synchronized` 保护计数时，需要两个线程锁定同一个对象，且在锁内完整地执行读、加一和写回。
+
+## 开放题
+
+Java 中两个线程同时对 `volatile int count` 执行 `count++`，为什么仍可能少计？改用 `synchronized` 或原子计数器能提供什么保证？
 
 ## 选择题
 
-两个线程各执行一次 volatile int count 的 count++，最终可能为 1 的原因是？
+共享的 `volatile int count` 初始为 0，两个 Java 线程各执行一次 `count++`，没有其他写入。两个线程都结束后，最终值可能为 1 的原因是？
 
 A. volatile 必定完全没有可见性
 

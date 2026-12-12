@@ -73,9 +73,13 @@ Java 实例成员属于每个具体对象，类级 `static` 字段由类共享�
 - **“对 `private static int created` 做自增天然线程安全。”** 自增不是凭 `static` 或 `private` 自动获得原子性。
 - **“static 一定在物理栈或物理堆中的固定地方。”** 语言归属不推出具体存储布局。
 
+## 开放题
+
+两个 Java 计数器各自记录当前值，同时统计共创建了几个计数器。哪些字段应该用 `static`，静态方法怎样取得某个实例的值？
+
 ## 选择题
 
-按本课单线程代码，两次创建 `Counter` 后只调用 `first.tick()`，`first.value()`、`second.value()`、`Counter.createdCount()` 分别是？
+Java 中 `Counter` 的实例值初始为 0，`tick()` 将当前实例加一。静态方法 `createdCount()` 返回已创建的总数。单线程下仅创建 `first` 和 `second`，只调用一次 `first.tick()`，`first.value()`、`second.value()`、`Counter.createdCount()` 分别是？
 
 - A. 1、0、2
 - B. 1、1、2

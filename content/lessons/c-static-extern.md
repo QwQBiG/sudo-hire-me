@@ -41,6 +41,10 @@ int main(void) { printf("%d\n", next()); printf("%d\n", next()); printf("%d\n", 
 
 a.c 定义 `int total=1;`，头文件声明 `extern int total;`，b.c 包含头文件后引用 total。链接器找到定义才能完成链接。若 a.c 改成 `static int total=1;`，它不再提供给 b.c 的外部符号。若在头文件写普通定义并被多个源文件包含，可能导致重复定义；`extern int total=1;` 带初始化器，本身就是定义，不能凭 extern 判断“不分配”。
 
+## 开放题
+
+C 中函数内和文件顶层的 `static` 各改变了什么？其他源文件里写 `extern` 就一定能访问这个名字吗？
+
 ## 选择题
 
 函数内 static 局部对象的名字能从其他源文件直接通过 extern 访问吗？

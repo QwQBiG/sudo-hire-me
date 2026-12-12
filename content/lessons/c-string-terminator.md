@@ -59,6 +59,10 @@ C 字符串是从起点到首个 `\0` 之前的一串字节；`strlen` 返回终
 - **“`char raw[3]={'C','a','t'}` 可安全传给 `strlen`。”** 缺少终止符，不满足函数前提。
 - **“把数组传入函数后 `sizeof` 还能得到原容量。”** 数组形参调整为指针形参。
 
+## 开放题
+
+对于 C 的 `char word[] = "Cat"`，`sizeof word` 和 `strlen(word)` 各是多少？如果数组里找不到终止符会怎样？
+
 ## 选择题
 
 在 C 中，`char data[5]={'C','a','t','\0','X'};`，`strlen(data)` 与 `sizeof data` 分别是多少？

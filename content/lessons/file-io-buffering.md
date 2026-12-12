@@ -42,6 +42,10 @@ prerequisites: ["system-call", "file-descriptor", "file-system-inode"]
 - **“先 fsync 再 fflush 效果一样。”** fsync 看不到还在应用缓冲中的字节。
 - **“系统崩溃前没 fsync，数据必丢。”** 缺少保证不等于必然丢失。
 
+## 开放题
+
+程序用 fwrite 写日志并收到成功返回，这时突然断电，最后几条日志一定还在吗？请沿着数据写入的路径解释 fflush 和 fsync 分别管哪一段。
+
 ## 选择题
 
 `ABC` 仍只在 `FILE*` 的用户态缓冲区中，此时直接对对应 fd 调用 `fsync`。最准确的是？

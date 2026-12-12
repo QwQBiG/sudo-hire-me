@@ -47,9 +47,13 @@ Zig 0.15.2，预期测试通过。comptime 块强制编译期检查；普通调�
 
 comptime 和文本宏有什么区别？它使用类型、控制流与函数语义，不是把源文件字符串机械替换。anytype 与 comptime T 都能参与泛型写法，但是否必须编译期传入、实例如何生成要看签名，不能用“都叫泛型”忽略规则。编译期工作也有成本；巨大展开可能增加编译时间和产物体积，不应为了炫技把所有数据都搬到编译期。
 
+## 开放题
+
+Zig 函数 `fn twice(comptime T: type, x: T) T` 要求哪些信息在编译期确定？把一个运行时得到的值声明为 `const` 就能满足 `comptime` 吗？
+
 ## 选择题
 
-`twice(comptime T: type, x: T)` 最准确的描述是？
+Zig 函数 `fn twice(comptime T: type, x: T) T { return x + x; }` 接收 `i32` 类型的数值。调用 `twice(i32, n)` 时，哪项准确描述了编译期要求？
 
 A. T 与 x 一定全部编译期已知
 

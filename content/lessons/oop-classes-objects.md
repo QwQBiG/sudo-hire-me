@@ -95,9 +95,13 @@ second ─────→ 对象 B：value = 0
 - **“通过 alias 修改字段只会影响 alias。”** `alias` 和 `first` 指向同一对象 A，观察到的是同一份实例状态。
 - **“static 字段也为每个实例各保存一份。”** `static` 字段是类级状态，不能拿它演示实例独立性。
 
+## 开放题
+
+类和对象有什么区别？在 Java 里，执行两次 `new Counter(0)` 和把同一个计数器赋给两个变量，修改时有什么不同？
+
 ## 选择题
 
-按本课示例执行 `Counter alias = first; alias.increment();` 后，下列哪项正确？
+Java 中 `first` 和 `second` 各自用 `new Counter(0)` 创建。`increment()` 将当前对象的值加一。执行 `Counter alias = first; alias.increment();` 后，哪项正确？
 
 - A. `first.value()` 为 1，`second.value()` 为 0
 - B. `first.value()` 为 0，`second.value()` 为 1
@@ -108,10 +112,15 @@ second ─────→ 对象 B：value = 0
 
 ## 面试追问
 
-**为什么 `==` 与 `equals` 在 Java 对象上可能不同？** `==` 比较引用是否同一对象；`equals` 是方法，其内容相等规则可由类设计和重写。没有理解类的 `equals` 实现时，不应猜两个字段相同的对象一定 `equals` 为真。[Java `Object.equals` 官方 API](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object))
+**面向对象有哪些特性？** 常说的三大特性是封装（Encapsulation）、继承（Inheritance）和多态（Polymorphism）。封装让对象通过受控的操作维护内部状态，继承让子类在父类的基础上扩展行为，多态让同一个调用随实际对象执行不同的实现。把抽象（Abstraction）单独列出来时，就有了四个。抽象决定调用方需要知道哪些行为和规则。
+
+**能用同一个例子讲清封装、继承、多态和抽象吗？** 假设景区门票原价 80 元，成人全价，学生半价。收银台只关心“应付多少元”，于是门票类约定用 `price()` 返回应付金额，这就是抽象。门票类把原价放在私有字段里，创建时拒绝负数，外部不能随意改价，这就是封装。成人票和学生票都继承门票类，沿用原价查询方法，各自实现计价规则。收银台用门票类型的变量接收这两种票，同样调用 `ticket.price()`，分别得到 80 和 40，这就是运行时多态。
+
+**两个值都是 0 的 Java 计数器，用 `==` 和 `equals` 比较会得到什么？** 如果分别用 `new Counter(0)` 创建，两个引用指向不同的对象，`==` 为假。本例的 `Counter` 沿用 `Object.equals`，它也比较对象身份，所以 `equals` 同样为假。只有了解这个类怎样定义相等，才能判断能否按内容比较。例如两个分别创建、字符相同的 Java 字符串，`equals` 就会返回真。
 
 ## 参考资料
 
+- [Microsoft Learn：用四个基本原则解释面向对象编程](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/tutorials/oop)
 - [Java 语言规范：对象创建表达式](https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.9)
 - [Java 语言规范：实例变量与类变量](https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.12.3)
 - [Java `Object` API：引用身份与内容相等](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object))

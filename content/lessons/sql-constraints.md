@@ -76,11 +76,26 @@ INSERT INTO staff VALUES (10, 'other@example.test', 'Duplicate', 10, 1);
 
 ## 面试回答
 
-主键标识一行并保证键唯一；UNIQUE 约束指定值不重复；NOT NULL 禁止缺失；CHECK 限定表达式；外键维护子表到父表的引用。它们不能互相代替。SQLite 中 UNIQUE 可有多个 NULL，CHECK 对 NULL 结果不会拒绝；外键需在连接上开启并确认 `PRAGMA foreign_keys`。具体主键空值行为也要看表类型，尤其不能把 `INTEGER PRIMARY KEY` 的自动编号误说成插入 NULL 必报错。
+假设 `students.id` 是学生主键，我会在写入前为当前 SQLite 连接开启并确认外键检查，再给成绩表加三组约束。下面允许小数成绩。
+
+```sql
+PRAGMA foreign_keys = ON;
+CREATE TABLE grades (
+  id INTEGER PRIMARY KEY,
+  student_id INTEGER NOT NULL REFERENCES students(id),
+  score REAL NOT NULL CHECK (score BETWEEN 0 AND 100)
+);
+```
+
+主键唯一标识每条成绩，传入 `NULL` 时 SQLite 可以为 `INTEGER PRIMARY KEY` 自动分配编号。学号非空且必须有对应学生。`CHECK` 检查范围，但表达式为 `NULL` 时不会拒绝写入，所以成绩还要用 `NOT NULL` 限制。
+
+## 开放题
+
+在 SQLite 里，怎样保证每条成绩都有唯一编号、对应的学生确实存在，而且分数必填且在 0 到 100 之间？哪些约束需要配合使用？
 
 ## 选择题
 
-在本课 SQLite 表定义和 `PRAGMA foreign_keys = ON` 下，哪条新增员工记录可以成功插入（前面的三位员工仍存在）？
+SQLite 员工表依次有主键、可空唯一邮箱、必填姓名、非负工资和必填部门外键。外键检查已开启，已有员工编号 10 至 12，部门只有 1 和 2。哪条新记录能插入？
 
 - A. `(13, NULL, 'New', 0, 1)`
 - B. `(10, 'new@example.test', 'New', 0, 1)`

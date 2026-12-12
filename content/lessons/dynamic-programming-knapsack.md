@@ -123,6 +123,10 @@ print(dp[-1][capacity], *chosen)  # 7 A B
 
 **答案：B。** 0/1 背包每件至多一次；倒序容量更新才能让本轮引用保持为上一轮状态。A、C、D 都与题意不符。
 
+## 开放题
+
+背包容量有限，每件物品最多选一次，怎样求出可装入的最大总价值，压缩存储空间时要注意什么？
+
 ## 参考资料
 
 - [cp-algorithms：0/1 Knapsack 的二维状态和一维倒序更新](https://cp-algorithms.com/dynamic_programming/knapsack.html)

@@ -14,7 +14,18 @@ prerequisites: ["sql-basics", "sql-join"]
 
 ## 面试回答
 
-`EXISTS` 判断子查询是否至少返回一行，`NOT EXISTS` 可表达“对当前外层记录找不到匹配行”。`NOT IN` 在右侧集合可能含 `NULL` 时必须小心：对未匹配的值，比较结果可能是未知（UNKNOWN）而不是真，`WHERE` 会过滤它。找“没有关联记录”时，相关 `NOT EXISTS` 往往更直接；具体性能仍要看索引与执行计划，不能只凭关键字断言更快。[SQLite 官方文档：SQL Expressions](https://www.sqlite.org/lang_expr.html)
+假设成绩表里的学号是 `1、2、NULL`。对学号 3，`3 NOT IN (1, 2, NULL)` 相当于同时要求 `3 <> 1`、`3 <> 2`、`3 <> NULL`。前两个为真，最后一个未知，所以整体未知，`WHERE` 不保留它。1 和 2 又各有匹配，最终一行也没有。
+
+若约定缺考者没有成绩记录，且学生表的主键非空，我会直接判断是否找不到匹配的记录。
+
+```sql
+SELECT s.id FROM students AS s
+WHERE NOT EXISTS (
+  SELECT 1 FROM scores AS c WHERE c.student_id = s.id
+);
+```
+
+当前条件只看学号，适用于单次考试。多次考试还需限定考试编号。若缺考本身也有一行记录，就要按实际的出勤标记判断。[SQLite 表达式规则](https://www.sqlite.org/lang_expr.html)
 
 ## 用四条成绩记录观察
 
@@ -74,6 +85,10 @@ SQL 的逻辑结果除了 TRUE 和 FALSE，还有 UNKNOWN。`NULL` 表示未知�
 - **“`NOT IN` 和 `NOT EXISTS` 永远互换。”** 右侧可能有 NULL 时结果可能不同；还要注意关联条件、重复行和空集合边界。
 - **“`NULL = NULL` 是 TRUE。”** 普通等号比较得到 UNKNOWN，判断缺失用 `IS NULL`。
 - **“`SELECT 1` 会让 EXISTS 只返回数字 1。”** EXISTS 只看是否有至少一行，子查询选择列表的具体值不决定真假。
+
+## 开放题
+
+明明有学生没参加考试，用 NOT IN 查缺考名单却一行也没返回，成绩表里的学生编号允许为空。你会怎样解释这个结果，又会怎样改写查询？
 
 ## 选择题
 

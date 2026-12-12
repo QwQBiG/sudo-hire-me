@@ -121,6 +121,10 @@ D. D
 
 **答案：B。** 第二次访问 A 已刷新它；B 成为最久未用。A 是此序列 FIFO 的淘汰结果；C 比 B 新；D 是刚插入的键。
 
+## 开放题
+
+容量固定的 LRU 缓存如何决定淘汰哪一项，怎样设计数据结构让读取和写入都达到平均常数时间？
+
 ## 参考
 
 - [Python OrderedDict 与 LRU 相关操作](https://docs.python.org/3/library/collections.html#ordereddict-objects)

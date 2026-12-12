@@ -14,7 +14,9 @@ prerequisites: ["sql-grouping", "sql-join"]
 
 ## 面试回答
 
-COUNT(*) 统计输入行数，COUNT(expression) 统计表达式非 NULL 的行数，COUNT(DISTINCT expression) 统计不同的非 NULL 值数。NULL 表示缺失或未知，不等于 0 或空字符串；这两者若非 NULL 都会被 COUNT(column) 统计。没有 GROUP BY 的空输入聚合仍返回一行：COUNT 为 0，SQLite SUM 通常为 NULL。左连接产生占位行时，COUNT(*) 可能为 1，但 COUNT(右表非空主键) 为 0，应根据统计目标选表达式。
+假设 `score` 依次为 `80、80、NULL、0、NULL`。`COUNT(*)` 把五行都算进去。`COUNT(score)` 只跳过两个 `NULL`，结果为 3。`COUNT(DISTINCT score)` 还要去重，只剩 80 和 0，结果为 2。
+
+学生表左连接成绩表，若没有匹配记录，左连接仍会保留学生并补出一行右侧全为 `NULL` 的结果。按学生分组后，`COUNT(*)` 会数到这一行。为了数实际匹配的成绩记录，我会选右表原本保证非空的记录编号来计数，这样没有匹配时结果才是 0。
 
 ## 五行数据，三种统计
 
@@ -44,6 +46,10 @@ FROM count_demo GROUP BY score ORDER BY score;
 ## 性能与语义不要混谈
 
 COUNT(1) 中常量 1 非 NULL，在相同输入下也数每行，语义等同 COUNT(*)；性能依引擎与计划，不应背“COUNT(1) 永远更快”。COUNT(nullable_column) 改变语义，不能作为无条件替换优化。WHERE 在聚合之前筛行，HAVING 筛聚合后的组；把前提筛选位置写错，统计结果就变了。
+
+## 开放题
+
+`COUNT(*)`、`COUNT(col)` 和 `COUNT(DISTINCT col)` 遇到重复值、0 与 NULL 时各统计什么？左连接后怎样统计真正匹配的右表记录数？
 
 ## 选择题
 

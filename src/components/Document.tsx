@@ -1,5 +1,13 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Bookmark, Clock3, Download, RotateCcw } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  Bookmark,
+  Clock3,
+  Download,
+  RotateCcw,
+} from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { CodeBlock } from './CodeBlock';
@@ -46,6 +54,24 @@ export function Document({
   const index = documents.findIndex((entry) => entry.slug === document.slug);
   const previous = documents[index - 1],
     next = documents[index + 1];
+  const sectionId = (title: string) =>
+    document.headings.find((item) => item.depth === 2 && item.title === title)?.id;
+  const shortcuts = [
+    [sectionId('开放题'), '口述题'],
+    [sectionId('面试回答'), '面试短答'],
+    [document.followUpId, '追问'],
+    [sectionId('选择题'), '自测'],
+  ].flatMap(([id, label]) => (id ? [{ id, label }] : []));
+  function jumpTo(id: string) {
+    const heading = window.document.getElementById(id);
+    if (!heading) return;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({
+      behavior:
+        reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  }
   return (
     <div className="document-layout">
       <article className="document">
@@ -55,7 +81,7 @@ export function Document({
         </a>
         <header className="document-heading">
           <span className="eyebrow">{document.subject}</span>
-          <h1>{document.title}</h1>
+          <h1>{document.articleTitle || document.title}</h1>
           <p>{document.description}</p>
           <div className="document-actions">
             <span>
@@ -89,6 +115,16 @@ export function Document({
               <Download size={17} />
             </a>
           </div>
+          {body && shortcuts.length > 0 && (
+            <nav className="reading-links" aria-label="快速定位问答">
+              {shortcuts.map(({ id, label }) => (
+                <button key={id} onClick={() => jumpTo(id)}>
+                  {label}
+                  <ArrowDown size={14} />
+                </button>
+              ))}
+            </nav>
+          )}
         </header>
         {error ? (
           <div className="empty" role="status">
@@ -108,6 +144,11 @@ export function Document({
               remarkPlugins={[remarkGfm]}
               skipHtml
               components={{
+                h1: ({ children, node }) =>
+                  document.articleTitle &&
+                  node?.position?.start.line === document.titleLine ? null : (
+                    <h2>{children}</h2>
+                  ),
                 pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
                 table: ({ node: _node, ...props }) => (
                   <div className="table-scroll">
@@ -115,10 +156,10 @@ export function Document({
                   </div>
                 ),
                 h2: ({ node, ...props }) => (
-                  <h2 id={`section-${node?.position?.start.line}`} {...props} />
+                  <h2 tabIndex={-1} id={`section-${node?.position?.start.line}`} {...props} />
                 ),
                 h3: ({ node, ...props }) => (
-                  <h3 id={`section-${node?.position?.start.line}`} {...props} />
+                  <h3 tabIndex={-1} id={`section-${node?.position?.start.line}`} {...props} />
                 ),
               }}
             >
@@ -156,15 +197,7 @@ export function Document({
             <button
               key={heading.id}
               className={heading.depth === 3 ? 'nested' : ''}
-              onClick={() => {
-                window.document.getElementById(heading.id)?.scrollIntoView({
-                  behavior:
-                    reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches
-                      ? 'auto'
-                      : 'smooth',
-                  block: 'start',
-                });
-              }}
+              onClick={() => jumpTo(heading.id)}
             >
               {heading.title}
             </button>

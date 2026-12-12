@@ -57,6 +57,10 @@ console.log(child.kind, base.kind);
 - **“继承来的方法中 this 一定指向 base。”** `child.describe()` 的接收者是 child。
 - **“没有找到属性一定报错。”** 普通读取在链末仍没找到时通常得到 `undefined`；继续读取其子属性才可能抛错。
 
+## 开放题
+
+JavaScript 对象自身没有某个属性时，会去哪里找？如果后来添加了同名自有属性，原型上的属性会被改掉吗？
+
 ## 选择题
 
 `const base={x:1}; const child=Object.create(base); child.x=2;`，哪项正确？

@@ -97,6 +97,10 @@ public class Main {
 - **“Java 局部引用名出了块，对象就必定马上被回收。”** `saved` 仍指向它。
 - **“`count` 写在函数里，就必定每次调用从零开始。”** `static` 让同一个对象跨调用保留。
 
+## 开放题
+
+C 的静态局部变量离开函数后还在吗？从这个例子看，作用域与生命周期有什么区别？
+
 ## 选择题
 
 C 函数 `next()` 内有 `static int count=0; return ++count;`，顺序执行 `int a=next(); int b=next();`，`a` 和 `b` 是多少？

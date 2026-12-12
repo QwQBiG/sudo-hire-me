@@ -45,6 +45,10 @@ prerequisites: ["system-call", "file-descriptor", "ipc-pipe"]
 - **“epoll 已经帮程序读完数据。”** 它报告就绪，真正读还需调用 `read`。
 - **“空管道一定 EAGAIN。”** 若所有写端已关且缓冲区空，则读返回 `0`。
 
+## 开放题
+
+Linux 上一个空管道的写端还开着，阻塞读和非阻塞读分别会怎样？用 poll 等到可读和收到异步读取的完成通知，有什么区别？
+
 ## 选择题
 
 Linux 管道当前无数据、还有写端打开；读端设为 `O_NONBLOCK`，此时调用 `read`，最符合预期的是？

@@ -1,6 +1,9 @@
 export interface DocumentSummary {
   slug: string;
   title: string;
+  articleTitle?: string;
+  titleLine?: number;
+  followUpId?: string;
   description: string;
   subject: string;
   order: number;

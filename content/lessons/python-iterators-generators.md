@@ -48,11 +48,19 @@ print(list(g))
 
 ## 常见追问
 
-列表与它的迭代器是同一个吗？list 可多次 iter 得到独立迭代器，迭代器自身 iter(iterator) 通常返回自己。生成器表达式会延迟后续计算，但最外层 iterable 的求值发生在创建时，不应背成“一切都完全延后”。资源放进生成器时要考虑提前停止消费如何清理，不能只依赖调用者一定迭代到结束。生成器中主动让 StopIteration 逃出可能转为 RuntimeError，正常结束应 return。
+**在 Python 里，对同一列表调用两次 `iter()`，一个迭代器前进会影响另一个吗？** 不会。对普通列表 `a = [10, 20]`，`p = iter(a)` 和 `q = iter(a)` 各自保存进度，先调用 `next(p)` 再调用 `next(q)`，两次都得到 10。对迭代器本身调用 `iter(p)` 则返回 `p` 自己。
+
+**创建 Python 生成器表达式 `g = (x * 2 for x in make_list())` 时，`make_list()` 会立即调用吗？** 会。最左侧 `for` 的可迭代表达式在创建生成器时求值。每一项的 `x * 2` 则要等到请求该项时才计算。
+
+**在 Python 3.7 及以上的生成器函数里，能用 `raise StopIteration` 代替 `return` 表示正常结束吗？** 不能。主动抛出的 `StopIteration` 一旦逃出生成器，就会转换成 `RuntimeError`。用 `return` 或让函数正常执行完，迭代器协议会向调用者表示迭代结束。若生成器持有文件等资源，还应考虑调用者提前停止迭代时如何清理。
+
+## 开放题
+
+Python 的可迭代对象、迭代器和生成器有什么关系？为什么同一个生成器遍历完再遍历，通常得不到第二份结果？
 
 ## 选择题
 
-一个生成器已经全部消费完，再 list(g) 通常得到什么？
+Python 3 中执行 `g = (x * 2 for x in [1, 2])`，第一次 `list(g)` 得到 `[2, 4]`。对同一个 `g` 再调用 `list(g)` 会得到什么？
 
 A. 原结果的复制
 
@@ -68,3 +76,5 @@ D. 必定抛 TypeError
 
 - [Python：迭代器类型](https://docs.python.org/3/library/stdtypes.html#iterator-types)
 - [Python：yield 表达式](https://docs.python.org/3/reference/expressions.html#yield-expressions)
+- [Python：生成器表达式](https://docs.python.org/3/reference/expressions.html#generator-expressions)
+- [Python：StopIteration](https://docs.python.org/3/library/exceptions.html#StopIteration)

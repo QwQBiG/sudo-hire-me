@@ -58,11 +58,17 @@ int main() {
 
 ## 面试追问
 
-reserve(5) 保证 capacity 恰好 5 吗？只保证不小于请求值；增长倍率也不是标准保证。reserve 不改变 size，之后 `v[4]` 是否合法要看 size>4，而非 capacity>4。遍历时删除应根据 erase 返回值继续，不能一边用旧迭代器递增一边忽略容器修改。容器操作还涉及异常保证，不能凭“连续内存”推出所有操作都不抛异常。
+**C++ 的 `std::vector<int> v` 有 3 个元素，成功执行 `v.reserve(5)` 后，容量一定是 5 吗？能读 `v[4]` 吗？** 容量至少是 5，可能更大。例如原容量为 8 时仍为 8。预留空间不会构造新元素，`v.size()` 仍为 3，能读的下标只有 0、1、2。
+
+**用迭代器遍历 `std::vector` 时，删除当前元素后怎样继续？** 未删除时用 `++it`。删除时用 `it = v.erase(it);` 接住返回的后继位置，下一轮先和新的 `v.end()` 比较。此时再递增一次就会跳过后继，删除末项时还可能对尾后迭代器递增。
+
+## 开放题
+
+给 `std::vector` 尾部追加元素，原有的迭代器和旧 `end()` 什么时候会失效？提前 `reserve` 能解决所有问题吗？
 
 ## 选择题
 
-有足够 capacity，push_back 不重新分配，哪项正确？
+C++ 中 `std::vector<int> v` 有 3 个元素，容量为 5。先保存 `v.begin()` 和 `v.end()`，再成功执行 `v.push_back(40)`。此时哪项正确？
 
 A. 全部旧迭代器失效
 
@@ -77,3 +83,4 @@ D. reserve 自动把 size 增加到 capacity
 ## 参考
 
 - [C++ 标准草案：vector 修改与失效](https://eel.is/c++draft/vector.modifiers)
+- [C++ 标准草案：reserve 与容量](https://eel.is/c++draft/vector.capacity)

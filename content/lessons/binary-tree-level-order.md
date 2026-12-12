@@ -138,6 +138,10 @@ print(levels(root))  # [['A'], ['B', 'C'], ['D', 'E', 'F']]
 
 **答案：A。** 本层开始时队列长度为 2，所以本轮只处理 B、C。新增的 D、E 与稍后加入的 F 属于第三层。
 
+## 开放题
+
+怎样从上到下逐层输出二叉树的节点，如何分清相邻两层并估算遍历开销？
+
 ## 参考资料
 
 - [LeetCode 102：Binary Tree Level Order Traversal 的按层输出与队列提示](https://leetcode.com/problems/binary-tree-level-order-traversal/description/)

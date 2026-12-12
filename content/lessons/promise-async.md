@@ -124,9 +124,13 @@ async 函数返回 Promise；await 暂停当前异步函数的后续执行，成
 异步函数仍会同步执行到首次挂起，不自动创建新线程，也不自动加速耗时计算。
 使用 try/catch 包围实际 await 可以处理相应失败，是否继续向上传递取决于处理后是否重新抛错。
 
+## 开放题
+
+调用 `async` 函数时，哪些代码会立即执行，`await` 又暂停了什么？等待的 Promise 被拒绝后在哪里处理错误？
+
 ## 选择题
 
-把实验中的 `readScore(true)` 改成 `readScore(false)`，保留 showScore 的 catch 后，哪项正确？
+`readScore(false)` 返回被拒绝的 Promise。异步函数 `showScore` 在 `try` 中等待它，`catch` 打印错误但不再抛出，然后打印 `done`。执行 `const task = showScore(); console.log("outside");` 后，哪项正确？
 
 - A. 整个执行线程在 await 时停止，因此 outside 不会出现。
 - B. catch 会打印错误，之后打印 done，task 可以正常兑现。

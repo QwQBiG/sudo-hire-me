@@ -137,9 +137,21 @@ SQLite 允许部分这样的非标准裸列写法，但不能把任意选出的 
 
 ## 面试回答
 
-GROUP BY 按指定表达式分组，COUNT、SUM、AVG 等聚合函数在组内计算结果。
-WHERE 过滤分组前的原始行，HAVING 过滤分组结果，因此二者可能改变不同层面的数据。
-COUNT(*) 统计行数，COUNT(列) 忽略该列的 NULL；AVG 也忽略 NULL。结果排序要明确写 ORDER BY，不能依赖分组顺序。
+假设成绩表另有学期列 `term`，每行代表一次考试。我先用 `WHERE` 限定学期，再按学号分组，最后用 `HAVING` 检查每组有效成绩的个数。`COUNT(score)` 和 `AVG(score)` 都跳过 `NULL`，零分却必须计入。
+
+```sql
+SELECT student_id, AVG(score) AS average_score
+FROM scores
+WHERE term = :current_term
+GROUP BY student_id
+HAVING COUNT(score) >= 3;
+```
+
+`:current_term` 绑定本学期的编号。某人本学期有 `80、90、NULL` 三条记录，`COUNT(*)` 是 3，真正有分数的只有 2 次，所以不入选。如果再考了 0 分，就有 3 次有效成绩，平均分约为 56.67。
+
+## 开放题
+
+假设成绩表 `scores(student_id, term, score)` 每行对应一名学生的一次考试，缺考记为 `NULL`。怎样只看本学期，找出至少有三次有效成绩的学生并算出各自平均分？两个筛选条件分别放在哪里？
 
 ## 选择题
 
@@ -154,9 +166,11 @@ COUNT(*) 统计行数，COUNT(列) 忽略该列的 NULL；AVG 也忽略 NULL。�
 
 ## 面试追问
 
-“COUNT(student_id) 等于学生人数吗？”不一定；同一个学生有多行时会重复计数。统计不同非空编号可使用 `COUNT(DISTINCT student_id)`，本例为 2。
-“为什么学生 3 没有结果？”输入 scores 中根本没有他的记录。要包括没有成绩的学生，需要从 students 出发处理连接关系，不能仅修改聚合函数。
-“没有任何输入行时 COUNT 与 AVG 呢？”不带 GROUP BY 的聚合查询仍产生一行，COUNT 为 0，AVG 为 NULL；有 GROUP BY 时没有组就不会产生分组结果行。
+**三条成绩记录的学号依次为 1、1、2，`COUNT(student_id)` 能数出学生人数吗？** 它数到 3 条非空学号记录。要数不同的学生，用 `COUNT(DISTINCT student_id)`，结果为 2。
+
+**学生表有编号 1、2、3，成绩表只有 1 和 2 的记录。只对成绩表按学号分组，为什么学生 3 不会显示为 0 次？** 分组只能使用输入行，学生 3 没有行，连组也不会产生。要展示全部学生，就从学生表出发左连接成绩表，按左表学号分组，对右表匹配到的学号计数。
+
+**成绩表为空时，`COUNT(*)` 和 `AVG(score)` 分别返回什么？** 直接对全表聚合会产生一行，计数为 0，平均分为 `NULL`。如果按学号分组，没有组，就一行结果也没有。
 
 ## 官方参考
 

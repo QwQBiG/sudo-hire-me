@@ -114,6 +114,10 @@ print(valid('([{}])'), valid('([)]'))  # True False
 
 **答案：B。** 括号必须按嵌套顺序关闭。A、C 跳过了最近未闭合的方括号；D 只能检查数量，不能检查顺序。
 
+## 开放题
+
+给定一个只含圆括号、方括号和花括号的字符串，怎样判断所有括号是否正确配对和嵌套？
+
 ## 参考资料
 
 - [LeetCode 20：Valid Parentheses 的匹配条件与栈提示](https://leetcode.com/problems/valid-parentheses/)

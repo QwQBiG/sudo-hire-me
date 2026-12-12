@@ -124,6 +124,10 @@ generate()
 
 **答案：B。** 返回上一层需要恢复共享临时状态。A 改错对象；C 会丢失后续排列；D 让路径和标记不一致。
 
+## 开放题
+
+怎样用回溯法生成 n 个不同元素的全部排列，如何分析搜索过程和保存结果各自的开销？
+
 ## 参考资料
 
 - [Princeton COS 226：Combinatorial Search 的排列与回溯](https://www.cs.princeton.edu/courses/archive/spring08/cos226/lectures/24CombinatorialSearch-2x2.pdf)

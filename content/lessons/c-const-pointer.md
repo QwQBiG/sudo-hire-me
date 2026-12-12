@@ -14,7 +14,7 @@ prerequisites: ["pointer-reference-basics"]
 
 ## 面试回答
 
-C 的类型限定符（Type Qualifier）const 可以限制指针本身，也可以限制经指针访问的对象。`const int *p` 可改变 p 的指向，但不能通过 p 修改 int；`int * const p` 的 p 不能重赋值，但可修改 *p；`const int * const p` 两者都受限。只读指针不一定指向本来就定义为 const 的对象；如果对象本来是 const，去掉限定再修改会产生未定义行为（Undefined Behavior，UB）。
+在 C 中，`const int *p` 可以改指向，不能通过 `p` 改写 `*p`。`int *const p` 固定指向，若目标是可写的 `int`，仍能修改 `*p`。`const int *const p` 两处都受限。类型限定符（Type Qualifier）`const` 可以只约束一条访问路径。例如 `int a = 1; const int *p = &a;` 中，`a` 本来可写。若目标原本就定义为 `const int`，强制去掉限定后再写入会产生未定义行为（Undefined Behavior，UB）。
 
 ## 从声明对应到操作
 
@@ -45,9 +45,13 @@ int main(void) {
 
 预期 `20 12`。`reader` 不提供写权限，但 a 并不是不可变对象，所以别的合法路径能改 a。网页是权限模型，不执行违反约束或 UB 的代码。
 
-## 面试追问：const 是线程安全保证吗
+## 面试追问：C 函数用 const int *a 读取数组，能保证其他线程不会同时改写数组吗
 
-不是。它限制这条访问路径的写操作，不提供同步，也不能阻止其他别名修改原对象。想保护共享数据，还需讨论数据本身是否可变、访问者是否同步。函数参数写成 `const int *a` 表达“不通过此指针修改元素”的契约，不会自动检查 a 有效或元素数量足够。
+不能。`const int *a` 限制的是通过 `a` 这条路径的写入。若原数组可写，其他线程仍可能持有可写指针。当它们一边改写某个普通元素、这个函数一边读取同一元素时，需要使用锁等方式同步，或者事先保证读取期间没人改写这份数据。
+
+## 开放题
+
+`const int *p`、`int *const p` 和 `const int *const p` 分别允许修改什么？强制去掉 `const` 后是否一定能安全写入？
 
 ## 选择题
 

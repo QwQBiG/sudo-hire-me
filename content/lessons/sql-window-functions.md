@@ -83,7 +83,25 @@ ORDER BY student_id;
 
 ## 面试回答
 
-`GROUP BY` 聚合通常把多行汇成每组一行；窗口函数使用 `OVER` 在相关行上计算，却可保留每条原始行。`PARTITION BY` 划分窗口，窗口内 `ORDER BY` 控制排名顺序，不保证最终输出顺序；最终仍需外层 `ORDER BY`。`ROW_NUMBER` 给同分行不同编号，`RANK` 允许并列且留下名次空缺。要筛选窗口计算结果，先在子查询或 CTE 中计算再由外层过滤。
+假设每个学生在本次考试有一条非空成绩，按班级划分窗口，班内只按分数降序计算 `RANK()`。同班有 90、90、80 三个分数，名次是 1、1、3。若把学号也放进排名条件，就会把同分拆开。
+
+```sql
+WITH ranked AS (
+  SELECT class_id, student_id, score,
+         RANK() OVER (PARTITION BY class_id ORDER BY score DESC) AS place
+  FROM grades
+)
+SELECT class_id, student_id, score, place
+FROM ranked
+WHERE place = 1
+ORDER BY class_id, student_id;
+```
+
+窗口函数保留每一行。先在内层算出名次，再在外层筛选，两个第一名都会留下。需要全部名次时去掉外层 `WHERE`，最终展示顺序由外层 `ORDER BY` 决定。
+
+## 开放题
+
+要保留每条成绩，同时给出它在本班的名次，同分并列第一后下一名排第三，你会怎样写查询？如果只想显示并列第一的记录，在哪一步筛选？
 
 ## 选择题
 

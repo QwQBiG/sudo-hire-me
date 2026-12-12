@@ -24,6 +24,10 @@ export function parseDocument(raw, filename) {
   const metadata = schema.parse(data);
   if (`${metadata.slug}.md` !== filename) throw new Error('Course filename and slug differ.');
   const tree = unified().use(remarkParse).parse(content);
+  const first = tree.children[0];
+  const articleTitle =
+    first?.type === 'heading' && first.depth === 1 ? text(first).trim() : undefined;
+  const titleLine = articleTitle ? first.position.start.line : undefined;
   const headings = tree.children
     .filter((node) => node.type === 'heading' && [2, 3].includes(node.depth))
     .map((node) => ({
@@ -31,7 +35,14 @@ export function parseDocument(raw, filename) {
       title: text(node),
       depth: node.depth,
     }));
-  return { metadata: { ...metadata, headings }, content };
+  const sections = headings.filter((heading) => heading.depth === 2);
+  const followUp =
+    sections.find((heading) => heading.title === '面试追问') ??
+    sections.find((heading) => /^(?:常见追问$|(?:面试)?追问[：:]\s*\S)/u.test(heading.title));
+  return {
+    metadata: { ...metadata, articleTitle, titleLine, headings, followUpId: followUp?.id },
+    content,
+  };
 }
 
 export async function buildDocs() {

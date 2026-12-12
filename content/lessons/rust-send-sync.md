@@ -14,7 +14,7 @@ prerequisites: ["rust-borrowing-lifetimes", "mutex-vs-semaphore"]
 
 ## 面试回答
 
-Rust 的 Send 标记类型能安全地在线程之间转移所有权，Sync 标记类型能安全地跨线程共享引用；关系是 `T: Sync` 当且仅当 `&T: Send`。多数类型由组成字段自动推导这些自动 trait（Auto Trait）。Rc 的引用计数非原子，因此不是 Send/Sync；Arc 使用原子引用计数，但是否可跨线程仍取决于载荷 T。`Arc<RefCell<T>>` 不会因为套了 Arc 就获得线程同步；多线程内部修改常用 `Arc<Mutex<T>>` 等明确同步结构。
+Rust 的 `Send` 表示能安全地跨线程转移所有权，`Sync` 表示能安全地跨线程共享引用，即 `T: Sync` 当且仅当 `&T: Send`。`Arc<T>` 的原子操作保护引用计数，跨线程共享还要求内部的 `T` 满足 `Send` 和 `Sync`。`RefCell<T>` 用非原子操作维护借用状态，没有实现 `Sync`，所以 `Arc<RefCell<i32>>` 不能这样共享。多个线程要共同修改一个整数，可以使用 `Arc<Mutex<i32>>`。
 
 ## 固定载荷后再列规则
 
@@ -29,7 +29,7 @@ Rust 的 Send 标记类型能安全地在线程之间转移所有权，Sync 标�
 | `Arc<String>` | 是 | 是 | 计数原子且载荷满足边界 |
 | `Arc<RefCell<i32>>` | 否 | 否 | Arc 的相应实现需要载荷满足 Send+Sync |
 
-“Cell 可转交”和“Cell 可同时共享”并不矛盾：转交后原线程不再拥有它，和多个线程都握着 &Cell 是两回事。
+`Cell<i32>` 可以整个移交给另一个线程，移交后原线程就不再拥有它。若要让两个线程同时持有指向同一对象的 `&Cell<i32>`，则需要它实现 `Sync`，而 `Cell<i32>` 不具备这项能力。
 
 ## 实验代码
 
@@ -50,7 +50,13 @@ fn main() {
 
 ## 面试追问
 
-Sync 是“任意并发操作都正确”吗？不是，它保证相应安全共享能力，不证明业务顺序、无死锁或无丢失更新。Send 是“值必须复制”吗？不是，move 可以转移非 Copy 类型。不要为了通过编译随便 unsafe impl Send/Sync；实现者必须证明内部所有不安全操作满足线程边界。
+**实现了 Sync 就能保证并发业务逻辑正确吗？** 它保证共享引用可以安全地跨线程使用。比如两个线程各自读取原子计数器再分别写回旧值加一，单次读写安全，整个过程仍可能丢失一次更新。类型满足 Sync 也不排除死锁。
+
+**Send 要求值可以复制吗？** 不要求。比如 `String` 没有实现 `Copy`，仍可以把所有权移交给另一线程。手动编写 `unsafe impl Send` 或 `unsafe impl Sync` 时，实现者必须证明类型内部的操作满足对应的安全条件。
+
+## 开放题
+
+Rust 的 `Send` 和 `Sync` 分别允许什么？为什么把 `RefCell<T>` 放进 `Arc` 还不能放心地跨线程共享修改？
 
 ## 选择题
 
@@ -69,3 +75,4 @@ D. Mutex 只能用于单线程
 ## 参考
 
 - [Rust 官方书：Send 与 Sync](https://doc.rust-lang.org/book/ch16-04-extensible-concurrency-sync-and-send.html)
+- [Rust 标准库：Arc 的线程安全条件](https://doc.rust-lang.org/std/sync/struct.Arc.html#thread-safety)

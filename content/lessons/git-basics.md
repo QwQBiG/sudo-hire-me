@@ -116,6 +116,10 @@ git diff HEAD -- "notes.txt"
 git add 把选定内容放入暂存区，之后继续编辑不会自动改变已暂存版本。
 用 git diff 看未暂存差异，用 git diff --cached 看准备提交的差异，再结合 status 确认文件状态。
 
+## 开放题
+
+你对一个文件执行 git add 后又改了两行，这时直接执行普通的 git commit 会提交哪个版本？提交前怎样看清哪些改动已暂存，哪些还留在工作区？
+
 ## 选择题
 
 把 notes.txt 从 A 改为 B 并执行 add，再改为 C，直接执行不带自动暂存选项的普通 commit，会记录什么？

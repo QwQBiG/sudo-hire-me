@@ -14,7 +14,7 @@ prerequisites: ["cpp-move-semantics"]
 
 ## 面试回答
 
-以 C++17 为例，值类别（Value Category）是表达式的属性：左值（lvalue）标识对象或函数；纯右值（prvalue）用于计算值或初始化对象；亡值（xvalue）也标识对象，但允许资源被复用。`std::move(x)` 将表达式转为右值类别，自己不移动资源，真正动作取决于随后调用的构造或赋值函数。具名 `T&& r` 在表达式中写 r 是 lvalue；因此“类型是右值引用，所以所有使用都是右值”不成立。
+以 C++17 为例，值类别（Value Category）是表达式的属性。声明 `int&& r = 4;` 时，`4` 是用于初始化对象的纯右值（prvalue）。之后单独写名字 `r`，它标识一个已有对象，是左值（lvalue）。`std::move(r)` 仍指向同一对象，但把它转换成允许复用其资源的亡值（xvalue）。这个转换本身不搬动资源，后续操作才决定是否发生移动。
 
 ## 用同一 int 对照
 
@@ -48,7 +48,15 @@ int main() {
 
 ## 面试追问
 
-`std::move(const_string)` 会移动吗？转换后仍保留 const，常见 string 的移动构造接收非 const 右值引用，因此可能匹配复制构造。`T&&` 一定只是右值引用吗？类型推导场景可能是转发引用（Forwarding Reference），需要结合推导规则判断；本实验固定 int，不把普通绑定规则误套模板。过度对返回局部对象写 move 可能阻碍命名返回值优化，应先理解返回语义而不是到处加 move。
+**用 `std::move(s)` 初始化另一个字符串，若 s 是 const 对象，会移动吗？** 对 `const std::string s`，转换后仍保留 `const`。通常的移动构造函数要求 `std::string&&`，无法绑定这个结果，因而会选择接收 `const std::string&` 的复制构造函数。
+
+**形参写成 `T&&` 就只能接收右值吗？** 在 `template<class T> void f(T&& x)` 中，若 T 由实参推导，形参是转发引用（Forwarding Reference）。传入一个 `int` 左值时，T 推导为 `int&`，引用折叠后形参也是 `int&`。本课实验的 `int&&` 没有这种类型推导。
+
+**返回局部对象时写 `return std::move(x);` 更快吗？** 这样写可能阻碍命名返回值优化（Named Return Value Optimization，NRVO）。对满足条件的同类型局部对象，优先直接写 `return x;`。
+
+## 开放题
+
+C++ 的左值、纯右值、亡值描述的是类型还是表达式？为什么具名的右值引用 `r` 和 `std::move(r)` 可以有不同的值类别？
 
 ## 选择题
 

@@ -109,6 +109,10 @@ fun main() { var calls = 0; val r = false && (++calls > 0); println("$r $calls")
 
 输出 `false 0`，`&&` 的操作数要求 Boolean。
 
+## 开放题
+
+为什么 C 里的 `p != NULL && p->value > 0` 能跳过空指针访问，却不能保证所有指针访问都安全？右侧的操作一定会执行吗？
+
 ## 选择题
 
 当 `p` 是空指针时，哪个 C 表达式能避免访问 `p->value`？

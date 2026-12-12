@@ -92,9 +92,13 @@ C++ 的纯虚函数与抽象类、Rust trait、Zig 显式接口式约定都能�
 - **“实现接口就会得到接口里的每实例颜色字段。”** 本例颜色在 `Shape` 中。
 - **“接口和抽象类只是写法不同，任何时候可互换。”** 单继承、实例状态和契约建模会影响选择。
 
+## 开放题
+
+在 Java 中，什么时候优先用接口，什么时候需要抽象类？能否从共享状态、多种能力和方法实现三个角度解释？
+
 ## 选择题
 
-按本课 Java 示例，变量 `Area measurable = new Square("red", 3);` 可以直接调用哪一个方法？
+Java 接口 `Area` 只声明 `int area()`。`Square` 实现了它，还提供 `color()` 和 `kind()`。通过变量 `Area measurable = new Square("red", 3);` 可以直接调用哪一个方法？
 
 - A. `measurable.area()`
 - B. `measurable.color()`

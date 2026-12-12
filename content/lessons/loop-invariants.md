@@ -103,6 +103,10 @@ fun total(values: IntArray): Long { var s=0L; for (x in values) s+=x; return s }
 
 Int 元素累加至 Long，返回 12L。
 
+## 开放题
+
+用循环给数组求和时，在每次检查循环条件的位置，怎样描述并证明 `sum` 的含义？还要说明什么才能证明循环会结束？
+
 ## 选择题
 
 不变式成立，为什么仍要单独讨论终止性？

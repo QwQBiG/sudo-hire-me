@@ -60,6 +60,10 @@ try {
 - **“箭头函数里的 this 等于调用它的对象。”** 箭头函数没有自己的 this，按定义处的词法环境取值。
 - **“严格模式下独立调用直接输出 undefined.name。”** 实际读取 `undefined` 的属性会抛出 TypeError。
 
+## 开放题
+
+严格模式下，普通方法通过对象调用、取出后直接调用、用 `call` 指定接收者时，`this` 分别指向谁？箭头函数也一样吗？
+
 ## 选择题
 
 严格模式下，`const a={x:1,get(){return this.x}}; const b={x:2,get:a.get};`，执行 `b.get()` 返回什么？

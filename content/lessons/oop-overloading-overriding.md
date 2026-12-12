@@ -64,7 +64,9 @@ public class Main {
 
 ## 面试回答
 
-Java 重载看同名方法的**参数列表差异**，调用点根据静态类型与适用性规则选签名；不能只靠返回类型重载。重写看子类是否为父类可重写实例方法提供对应签名，选定签名后可按实际对象动态派发。本例 `baseRef.show(Integer)` 先选 `show(Number)` 再调用子类重写实现；`childRef.show(Integer)` 先选更具体的重载 `show(Integer)`。重载与重写不是互斥关系，也不是“同名”两个字就能判定。
+重载（Overloading）让同名方法有不同的参数列表，编译器根据调用点的静态类型选签名。重写（Overriding）让子类为父类可重写的实例方法提供自己的实现，运行时按实际对象选实现。
+
+例如父类只有 `show(Number)`，子类重写它，又加了 `show(Integer)`。同一个子类对象接收 `Integer` 实参时，通过父类引用会选 `show(Number)`，运行子类的重写版本。通过子类引用能看到两个重载，于是选更具体的 `show(Integer)`。
 
 ## 语言边界
 
@@ -77,9 +79,13 @@ C 没有按参数类型区分的函数重载；C++ 有函数重载，但虚函�
 - **“静态类型是 Base，就必然运行 Base 实现。”** 签名可由 Base 选中，但重写实现可由实际 Child 对象决定。
 - **“Java 的 static 同名方法也普通重写。”** 静态方法可能隐藏，不按实例方法的动态派发规则。
 
+## 开放题
+
+Java 如何区分重载和重写？同一个子类对象通过父类和子类两种类型的变量调用同名方法，为什么结果可能不同？
+
 ## 选择题
 
-按本课代码，`baseRef.show(x)`（`baseRef` 声明为 `Base`，实际是 `Child`；`x` 为 `Integer`）返回什么？
+Java 中 `Base.show(Number)` 返回 `"Base Number"`。`Child` 重写它并返回 `"Child Number"`，还重载 `show(Integer)` 返回 `"Child Integer"`。执行 `Base baseRef = new Child(); Integer x = 1;` 后，`baseRef.show(x)` 返回什么？
 
 - A. `Base Number`
 - B. `Child Number`

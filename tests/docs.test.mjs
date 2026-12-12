@@ -9,9 +9,40 @@ test('all exported documents retain identities and valid headings', async () => 
   assert.equal(documents.length, 233);
   assert.equal(new Set(documents.map((document) => document.slug)).size, 233);
   assert.ok(documents.every((document) => document.headings.length > 0));
+  for (const document of documents) {
+    assert.ok(document.articleTitle, document.slug);
+    assert.ok(document.titleLine >= 1);
+    for (const title of ['开放题', '面试回答', '选择题']) {
+      assert.ok(
+        document.headings.some((h) => h.depth === 2 && h.title === title),
+        document.slug,
+      );
+    }
+  }
   const first = documents.find((document) => document.slug === 'binary-representation');
   assert.equal(first.subject, '计算机基础');
   assert.ok(!('lab' in first) && !('quiz' in first));
+  const followUps = documents.filter((document) => document.followUpId);
+  assert.ok(followUps.length >= 97);
+  for (const document of followUps) {
+    const target = document.headings.find((item) => item.id === document.followUpId);
+    assert.equal(target?.depth, 2, document.slug);
+    assert.match(target.title, /追问/u, document.slug);
+  }
+});
+test('follow-up shortcuts prefer the full section and skip unrelated or nested headings', async () => {
+  const filename = 'c-malloc-free.md';
+  const raw = await readFile(new URL(`../content/lessons/${filename}`, import.meta.url), 'utf8');
+  const source = raw.slice(0, raw.indexOf('\n# '));
+  function target(body) {
+    const { metadata } = parseDocument(`${source}\n# 例题\n\n${body}\n`, filename);
+    return metadata.headings.find((item) => item.id === metadata.followUpId)?.title;
+  }
+  for (const title of ['常见追问', '追问：为什么', '面试追问：怎样判断', '追问: 怎么做']) {
+    assert.equal(target(`## ${title}`), title);
+    assert.equal(target(`## ${title}\n\n## 面试追问`), '面试追问');
+  }
+  assert.equal(target('## 追问准备\n\n### 面试追问\n\n## 追问：'), undefined);
 });
 test('Markdown AST does not treat a heading inside code as a document heading', async () => {
   const raw = await readFile(
@@ -23,6 +54,8 @@ test('Markdown AST does not treat a heading inside code as a document heading', 
     'binary-representation.md',
   );
   assert.ok(!parsed.metadata.headings.some((heading) => heading.title === 'fake heading'));
+  const title = parsed.content.split('\n')[parsed.metadata.titleLine - 1];
+  assert.equal(title.trim(), '# ' + parsed.metadata.articleTitle);
   assert.throws(() => parseDocument(raw, 'other.md'), /differ/);
 });
 test('public whitelist accepts only documents and the reader', () => {
